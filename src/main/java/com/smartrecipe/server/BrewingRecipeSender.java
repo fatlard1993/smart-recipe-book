@@ -56,6 +56,9 @@ public class BrewingRecipeSender implements ModInitializer {
 			BrewingRecipesPayload.TYPE, BrewingRecipesPayload.STREAM_CODEC, MAX_PAYLOAD_BYTES);
 
 		ServerLifecycleEvents.END_DATA_PACK_RELOAD.register((server, resources, success) -> cached = null);
+		// Singleplayer runs each world on a fresh server in the same JVM, and the next world's data
+		// packs may brew differently.
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> cached = null);
 
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
 			String who = handler.getPlayer().getName().getString();
