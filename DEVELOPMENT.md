@@ -4,7 +4,7 @@ For what the mod is and how it plays, see [README.md](README.md).
 
 ## Installation
 
-Drop the jar in your client's `mods` folder alongside its declared dependencies (see `fabric.mod.json`). On a server, drop it in the server's `mods` folder as well: that is what gives clients the full recipe list and the brewing recipes. Version targets live in `gradle.properties` (Minecraft, loader, Fabric API) and `fabric.mod.json` (Java).
+The mod is not client-only: the same jar belongs in the client's `mods` folder and the server's, alongside its declared dependencies (see `fabric.mod.json`). The client draws the book; the server sends clients the full recipe list and the brewing recipes and teaches a recipe on a click (`RecipeCatalogSender`, `BrewingRecipeSender` and `PlaceUnknownRecipeMixin`, all loaded on either side, which is why the manifest says `"environment": "*"`). Version targets live in `gradle.properties` (Minecraft, loader, Fabric API) and `fabric.mod.json` (Java).
 
 ## Learning a recipe on click
 
