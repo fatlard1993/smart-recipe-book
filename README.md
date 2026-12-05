@@ -4,7 +4,7 @@ A Fabric mod that replaces the vanilla recipe book with one that shows what you 
 
 ## Installing
 
-The book is a client mod: install it on your client. The server half is optional and comes in the same jar:
+The book belongs on both sides: the same jar goes on your client, which draws the book, and on the server, which sends the client the full recipe list and the brewing recipes and teaches a recipe when you click it. Either half runs without the other, with less:
 
 | Installed on | You get |
 |---|---|
