@@ -2,13 +2,14 @@
 	"schemaVersion": 1,
 	"id": "smart-recipe-book-gametest",
 	"version": "1.0.0",
-	"name": "Smart Recipe Book smoke test",
-	"description": "Loads the mod, joins a world, and fails if anything on the way threw.",
+	"name": "Smart Recipe Book tests",
+	"description": "Loads the mod, joins a world, and fails if anything on the way threw; at the full level, holds teaching a recipe on a click to the recipes an advancement could teach.",
 	"license": "MIT",
 	"environment": "*",
 	"entrypoints": {
 		"fabric-client-gametest": [
-			"com.smartrecipe.server.gametest.SmokeTest"
+			"com.smartrecipe.server.gametest.SmokeTest",
+			"com.smartrecipe.server.gametest.TeachOnPlace"
 		]
 	},
 	"depends": {

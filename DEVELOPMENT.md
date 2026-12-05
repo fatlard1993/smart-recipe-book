@@ -12,9 +12,14 @@ The game lays a recipe out only for a player whose recipe book already contains 
 gets into the book through an unlock advancement that a mod may never have written. The catalog
 (`RecipeCatalogSender`) carries every recipe some advancement rewards, plus whatever the player's
 own book already knows, so the book can show a recipe the player cannot place. `PlaceUnknownRecipeMixin`
-(server side, on `handlePlaceRecipe`) awards the recipe first, so the click teaches it and lays it
-out in the same motion. Recipes nothing teaches stay out of the catalog on purpose: a mod that keeps
-one out of the book (hemp-craft has a few) is respected.
+(server side) wraps the "does the book contain it" test inside `handlePlaceRecipe` and awards the
+recipe there, so the click teaches it and lays it out in the same motion. Wrapping that call rather
+than injecting at the head keeps it on the server thread, after `ensureRunningOnSameThread`, and
+after vanilla has refused a spectator or a stale menu. Recipes nothing teaches stay out of the
+catalog on purpose: a mod that keeps one out of the book (hemp-craft has a few) is respected. The
+mixin holds to the same line, through `RecipeCatalogSender.isTeachable`, so a client that names a
+recipe the catalog never carried is refused as vanilla refuses it, and nothing is taught to a
+client that does not take the catalog.
 
 ## Gamepad navigation
 
@@ -25,6 +30,16 @@ pager, and not one recipe. So the screen advertises its slots through Pandorical
 them up knowing nothing about this mod. Only the slots filled on the page are offered. Pandorical
 stays a suggestion: `RecipeBookScreens` picks the navigable variant only when Pandorical is loaded,
 so a client without it never constructs the class that names it.
+
+## Tests
+
+```bash
+xvfb-run -a -s "-screen 0 2048x1152x24" ./gradlew runClientGameTest -Ptest.level=full
+```
+
+`SmokeTest` loads the mod and joins a world. At the full level, `TeachOnPlace` sends the game's own
+place-recipe handler a teachable recipe the player does not know (oak planks), which it must learn,
+and `kept_out`, a recipe the test's data pack adds and no advancement teaches, which it must not.
 
 ## Building
 
