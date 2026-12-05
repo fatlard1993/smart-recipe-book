@@ -50,12 +50,30 @@ public class RecipeCatalogSender implements ModInitializer {
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> send(server, handler.getPlayer()));
 
 		// A display id is a position in the manager's list, and a reload rebuilds the list. Every
-		// id a client holds is stale the moment that happens, so the list goes out again.
+		// id a client holds is stale the moment that happens, so the list goes out again. The
+		// advancements are reloaded with it, so what they teach is worked out again too.
 		ServerLifecycleEvents.END_DATA_PACK_RELOAD.register((server, resources, success) -> {
+			teachableKeys = null;
 			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 				send(server, player);
 			}
 		});
+
+		// Singleplayer runs each world on a fresh server in this JVM: the next world's data packs
+		// teach their own recipes.
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> teachableKeys = null);
+	}
+
+	/** What the loaded advancements teach, worked out on first use after a start or a reload. */
+	private static volatile Set<ResourceKey<Recipe<?>>> teachableKeys;
+
+	/**
+	 * Whether a player could be taught this recipe: some advancement hands it out. The same test
+	 * that decides what the catalog carries, so the book can teach on a click exactly what it
+	 * could have shown, and a client that asks for anything else is refused.
+	 */
+	public static boolean isTeachable(MinecraftServer server, ResourceKey<Recipe<?>> recipe) {
+		return teachable(server).contains(recipe);
 	}
 
 	/**
@@ -69,11 +87,15 @@ public class RecipeCatalogSender implements ModInitializer {
 	 * has it, because the send also keeps whatever their own book already knows.
 	 */
 	private static Set<ResourceKey<Recipe<?>>> teachable(MinecraftServer server) {
+		Set<ResourceKey<Recipe<?>>> known = teachableKeys;
+		if (known != null) return known;
 		Set<ResourceKey<Recipe<?>>> keys = new HashSet<>();
 		for (AdvancementHolder holder : server.getAdvancements().getAllAdvancements()) {
 			keys.addAll(holder.value().rewards().recipes());
 		}
-		return keys;
+		known = Set.copyOf(keys);
+		teachableKeys = known;
+		return known;
 	}
 
 	private static void send(MinecraftServer server, ServerPlayer player) {
