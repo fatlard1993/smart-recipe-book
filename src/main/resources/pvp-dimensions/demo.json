@@ -1,5 +1,6 @@
 {
   "demo": {
+    "guide": { "name": "Librarian", "disguise": "minecraft:villager" },
     "name": "Smart Recipe Book",
     "icon": "minecraft:crafting_table",
     "about": [
