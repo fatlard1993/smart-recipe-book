@@ -368,7 +368,10 @@ public class RecipePreviewScreen extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+	public void extractRenderState(GuiGraphicsExtractor context) {
+		int mouseX = context.mouseX();
+		int mouseY = context.mouseY();
+		float delta = context.partialTicks();
 		context.fill(0, 0, this.width, this.height, 0xC0101010);
 
 		int panelX = (this.width - PANEL_WIDTH) / 2;
@@ -425,7 +428,7 @@ public class RecipePreviewScreen extends Screen {
 			}
 		}
 
-		super.extractRenderState(context, mouseX, mouseY, delta);
+		super.extractRenderState(context);
 
 		if (showingConfirmation) {
 			drawConfirmation(context);

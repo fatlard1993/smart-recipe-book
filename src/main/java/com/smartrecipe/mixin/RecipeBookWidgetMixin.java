@@ -22,8 +22,7 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-
+import org.spongepowered.asm.mixin.Unique;
 /**
  * Intercepts the vanilla recipe book widget.
  *
@@ -45,11 +44,17 @@ public abstract class RecipeBookWidgetMixin {
 	@Shadow
 	protected Minecraft minecraft;
 
-	@Shadow
-	public abstract boolean isVisible();
+	/**
+	 * Inherited from the widget it now is, so it cannot be shadowed; named apart from it, or this
+	 * would merge in as an override that calls itself.
+	 */
+	@Unique
+	private boolean smartRecipe$visible() {
+		return ((RecipeBookComponent<?>) (Object) this).isVisible();
+	}
 
 	@Shadow
-	protected abstract void setVisible(boolean visible);
+	public abstract void setVisible(boolean visible);
 
 	@Inject(
 		method = "toggleVisibility",
@@ -86,7 +91,7 @@ public abstract class RecipeBookWidgetMixin {
 		// Vanilla's close lives past this cancel, and the flag it would have cleared is
 		// persisted and sent to the server - so a panel already open when this mod arrives
 		// stays open through every relog, behind our screen, shoving the inventory aside.
-		if (isVisible()) setVisible(false);
+		if (smartRecipe$visible()) setVisible(false);
 
 		ci.cancel();
 		minecraft.gui.setScreen(RecipeBookScreens.open(current, mode));
@@ -100,8 +105,8 @@ public abstract class RecipeBookWidgetMixin {
 	 * already up, and nothing this mod does would ever take it down.
 	 */
 	@Inject(method = "init", at = @At("TAIL"))
-	private void onInit(int width, int height, Minecraft client, boolean narrow, CallbackInfo ci) {
-		if (!isVisible() || !RecipeCache.hasRecipes()) return;
+	private void onInit(int width, int height, Minecraft client, CallbackInfo ci) {
+		if (!smartRecipe$visible() || !RecipeCache.hasRecipes()) return;
 		setVisible(false);
 	}
 
@@ -110,7 +115,7 @@ public abstract class RecipeBookWidgetMixin {
 		at = @At("HEAD"),
 		cancellable = true
 	)
-	private void onRecipeSelect(RecipeCollection results, RecipeDisplayId recipeId, boolean craftAll, CallbackInfoReturnable<Boolean> cir) {
+	private void onRecipeSelect(RecipeCollection results, RecipeDisplayId recipeId, boolean craftAll, CallbackInfo ci) {
 		if (minecraft == null || minecraft.player == null) return;
 
 		CraftingPlan plan = RecipeTreeCalculator.calculatePlan(minecraft, recipeId);
@@ -118,7 +123,7 @@ public abstract class RecipeBookWidgetMixin {
 			return;
 		}
 
-		cir.setReturnValue(true);
+		ci.cancel();
 		AutoCraftExecutor.execute(minecraft, plan, 1);
 	}
 }
