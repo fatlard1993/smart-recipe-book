@@ -3,6 +3,9 @@
     "Replaces the game's recipe book with one that searches properly and crafts the intermediate parts for you, so a thing you want is a click rather than a dig through lists."
   ],
   "versions": {
+    "1.2.15": [
+      "Runs on Minecraft 26.4, and builds against Fabric API 0.169.2 and Loader 0.20.1, the suite's pin."
+    ],
     "1.2.14": [
       "The demo's guide is Librarian as a villager, where npcd is installed."
     ],
