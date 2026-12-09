@@ -3,14 +3,15 @@
 	"id": "smart-recipe-book-gametest",
 	"version": "1.0.0",
 	"name": "Smart Recipe Book tests",
-	"description": "Loads the mod, joins a world, and fails if anything on the way threw; at the full level, holds teaching a recipe on a click to the recipes an advancement could teach, and lays the last recipe out again on Repeat Recipe.",
+	"description": "Loads the mod, joins a world, and fails if anything on the way threw; at the full level, holds teaching a recipe on a click to the recipes an advancement could teach, lays the last recipe out again on Repeat Recipe, and walks the recipe grid by keyboard.",
 	"license": "MIT",
 	"environment": "*",
 	"entrypoints": {
 		"fabric-client-gametest": [
 			"com.smartrecipe.server.gametest.SmokeTest",
 			"com.smartrecipe.server.gametest.TeachOnPlace",
-			"com.smartrecipe.server.gametest.RepeatRecipeKey"
+			"com.smartrecipe.server.gametest.RepeatRecipeKey",
+			"com.smartrecipe.server.gametest.KeyboardRecipeGrid"
 		]
 	},
 	"depends": {

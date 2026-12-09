@@ -40,6 +40,10 @@ Want a lantern but only have iron ingots, logs and coal? The book works out the 
 
 **R** (vanilla's *Repeat Recipe/Trade* key, rebindable in Key Binds) lays the last recipe you crafted from the book out again, in the same crafting screen: one step goes into the grid, Shift+R a full stack of it, and one that needs sub-crafting runs the chain again. Inside the book it works once the search box no longer has the keys. Vanilla repeats only from its own panel, which this book replaces.
 
+## By keyboard
+
+Tab and the arrow keys move from the search box to the filter, the recipes and the pager. The recipe you are on is lit, with its tooltip beside it, and Enter opens its preview. The narrator reads each recipe's result, whether you can make it, and its column and row.
+
 ## Recipe preview
 
 Click any recipe to see:
