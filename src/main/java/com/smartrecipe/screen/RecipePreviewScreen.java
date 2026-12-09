@@ -3,6 +3,7 @@ package com.smartrecipe.screen;
 import com.smartrecipe.SmartRecipeBookMod;
 import com.smartrecipe.crafting.AutoCraftExecutor;
 import com.smartrecipe.crafting.CraftPacketSender;
+import com.smartrecipe.crafting.RepeatRecipe;
 import com.smartrecipe.recipe.CraftingPlan;
 import com.smartrecipe.recipe.RecipeCache;
 import com.smartrecipe.recipe.RecipeTreeCalculator;
@@ -949,6 +950,7 @@ public class RecipePreviewScreen extends Screen {
 			// derived from the quantity turned "give me two" into "give me as many as you can",
 			// which is how asking for a small number produced a stack.
 			CraftPacketSender.sendCraftRequest(recipe.id(), false);
+			RepeatRecipe.remember(recipe.id(), minecraft.player.containerMenu.containerId);
 			showingConfirmation = true;
 			confirmationTicks = CONFIRMATION_DURATION;
 			return;
@@ -959,6 +961,7 @@ public class RecipePreviewScreen extends Screen {
 		SmartRecipeBookMod.LOGGER.debug("Crafting {}x {} from preview", craftQuantity, resultStack.getHoverName().getString());
 
 		AutoCraftExecutor.execute(minecraft, craftingPlan, craftQuantity);
+		RepeatRecipe.remember(craftingPlan.getTargetRecipe(), minecraft.player.containerMenu.containerId);
 
 		showingConfirmation = true;
 		confirmationTicks = 0;

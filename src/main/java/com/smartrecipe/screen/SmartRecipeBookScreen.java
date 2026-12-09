@@ -2,6 +2,7 @@ package com.smartrecipe.screen;
 
 import com.smartrecipe.SmartRecipeBookMod;
 import com.smartrecipe.crafting.AutoCraftExecutor;
+import com.smartrecipe.crafting.RepeatRecipe;
 import com.smartrecipe.recipe.CraftingPlan;
 import com.smartrecipe.recipe.RecipeCache;
 import com.smartrecipe.recipe.RecipeTreeCalculator;
@@ -742,6 +743,11 @@ public class SmartRecipeBookScreen extends Screen {
 
 	@Override
 	public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent click, boolean consumed) {
+		if (minecraft != null && minecraft.options.keyRepeatRecipeOrTrade.matchesMouse(click)
+			&& RepeatRecipe.repeat(minecraft, click.hasShiftDown())) {
+			return true;
+		}
+
 		if (super.mouseClicked(click, consumed)) {
 			return true;
 		}
@@ -780,6 +786,13 @@ public class SmartRecipeBookScreen extends Screen {
 	public boolean keyPressed(net.minecraft.client.input.KeyEvent keyInput) {
 		if (keyInput.isEscape()) {
 			onClose();
+			return true;
+		}
+
+		// Repeat Recipe (R) once the keys are not the search box's: vanilla's panel, which would
+		// have taken it, is kept shut while this book is in use
+		if (minecraft != null && minecraft.options.keyRepeatRecipeOrTrade.matches(keyInput)
+			&& !isInputCaptured() && RepeatRecipe.repeat(minecraft, keyInput.hasShiftDown())) {
 			return true;
 		}
 
