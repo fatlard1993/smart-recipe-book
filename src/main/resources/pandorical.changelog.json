@@ -3,6 +3,11 @@
     "Replaces the game's recipe book with one that searches properly and crafts the intermediate parts for you, so a thing you want is a click rather than a dig through lists."
   ],
   "versions": {
+    "1.2.16": [
+      "Opening the recipe book on a client without Pandorical no longer crashes the game.",
+      "Repeat recipe (R) lays the last recipe crafted from the book out again, in the crafting screen it was made in.",
+      "The recipe grid works by keyboard: Tab and the arrows reach the recipes, Enter opens one, and the narrator reads each with whether you can make it and its column and row."
+    ],
     "1.2.15": [
       "Runs on Minecraft 26.4, and builds against Fabric API 0.169.2 and Loader 0.20.1, the suite's pin."
     ],
