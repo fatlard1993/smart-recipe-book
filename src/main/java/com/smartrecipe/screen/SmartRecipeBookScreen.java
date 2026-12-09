@@ -7,13 +7,16 @@ import com.smartrecipe.recipe.CraftingPlan;
 import com.smartrecipe.recipe.RecipeCache;
 import com.smartrecipe.recipe.RecipeTreeCalculator;
 import com.smartrecipe.recipe.CraftCountTracker;
-import com.mojang.blaze3d.platform.InputConstants;
 import java.util.*;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.narration.NarratedElementType;
+import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.gui.screens.inventory.CraftingScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.context.ContextMap;
@@ -119,6 +122,14 @@ public class SmartRecipeBookScreen extends Screen {
 	private Button craftableToggle;
 
 	private RecipeDisplayEntry hoveredRecipe = null;
+
+	/**
+	 * One focusable tile over each grid cell. The grid is still drawn by the screen; these are what
+	 * the keyboard and the narrator reach, since 26.4 navigates and narrates widgets and a painted
+	 * grid offered neither: Tab and the arrows walk the tiles, Enter opens one, and each says what
+	 * it makes and where it sits.
+	 */
+	private final List<RecipeTile> tiles = new ArrayList<>();
 
 	/** Which station's recipes to show, when the mode is {@link RecipeMode#STATION}. */
 	private final String stationCategory;
@@ -273,6 +284,16 @@ public class SmartRecipeBookScreen extends Screen {
 		).bounds(gridX + GRID_W - TOGGLE_W, controlsY, TOGGLE_W, CONTROL_H).build();
 		this.addRenderableWidget(craftableToggle);
 
+		// After the header and before the pager, so Tab reaches them in reading order
+		tiles.clear();
+		for (int i = 0; i < RECIPES_PER_PAGE; i++) {
+			RecipeTile tile = new RecipeTile(i,
+				gridX + (i % RECIPES_PER_ROW) * (SLOT_SIZE + SLOT_SPACING),
+				gridY + (i / RECIPES_PER_ROW) * (SLOT_SIZE + SLOT_SPACING));
+			tiles.add(tile);
+			this.addRenderableWidget(tile);
+		}
+
 		// The pager is one control, so its parts stand together: the arrows used to be pinned to
 		// the far corners of the grid with the page number adrift in the middle of them.
 		prevPageButton = Button.builder(
@@ -293,13 +314,20 @@ public class SmartRecipeBookScreen extends Screen {
 		).bounds(panelX + panelW - PAD - CONTROL_H, titleY - 5, CONTROL_H, CONTROL_H).build();
 		this.addRenderableWidget(closeButton);
 
-		// Typing is what this screen is for, so the caret is already in the box: the book opens
-		// on a list too long to read and the way through it is a word. Set last, after every
-		// widget is in, because that is what decides which one holds focus.
-		this.setInitialFocus(searchField);
 
 		// Apply filter - this filters to only show craftable recipes
 		applyFilters();
+	}
+
+	/**
+	 * Typing is what this screen is for, so the caret is already in the box: the book opens on a
+	 * list too long to read and the way through it is a word. Here rather than at the end of init,
+	 * because the screen sets focus again after init: opened by keyboard, that second pass tabbed
+	 * on from the box to the filter.
+	 */
+	@Override
+	protected void setInitialFocus() {
+		this.setInitialFocus(searchField);
 	}
 
 	private List<RecipeDisplayEntry> recipesForMode() {
@@ -585,6 +613,65 @@ public class SmartRecipeBookScreen extends Screen {
 
 		prevPageButton.active = currentPage > 0;
 		nextPageButton.active = currentPage < totalPages - 1;
+
+		// Only the cells this page fills can take focus, so neither Tab nor the arrows land on nothing
+		for (RecipeTile tile : tiles) tile.setVisible(tile.entry() != null);
+	}
+
+	/** The recipe in a cell of the current page, or null past the end of the list. */
+	private RecipeDisplayEntry entryAt(int cell) {
+		int index = currentPage * RECIPES_PER_PAGE + cell;
+		return index < displayedRecipes.size() ? displayedRecipes.get(index) : null;
+	}
+
+	/** Whether the recipe can be made now, the same answer the tile's colour gives. */
+	private boolean canMake(RecipeDisplayEntry entry) {
+		if (craftableOnly) return true;
+		if (minecraft == null || minecraft.level == null) return false;
+		return canCraftRecipeRecursive(entry, SlotDisplayContext.fromLevel(minecraft.level));
+	}
+
+	private int rowsOnPage() {
+		int shown = Math.min(RECIPES_PER_PAGE, Math.max(0, displayedRecipes.size() - currentPage * RECIPES_PER_PAGE));
+		return Math.max(1, (shown + RECIPES_PER_ROW - 1) / RECIPES_PER_ROW);
+	}
+
+	private final class RecipeTile extends AbstractButton {
+		private final int cell;
+
+		RecipeTile(int cell, int x, int y) {
+			super(x, y, SLOT_SIZE, SLOT_SIZE, Component.empty());
+			this.cell = cell;
+			this.visible = false;
+		}
+
+		RecipeDisplayEntry entry() {
+			return entryAt(cell);
+		}
+
+		@Override
+		public void onPress(InputWithModifiers input) {
+			RecipeDisplayEntry entry = entry();
+			if (entry != null) openRecipePreview(entry);
+		}
+
+		/** Drawn by the screen with the rest of the grid; this only answers focus and the cursor. */
+		@Override
+		protected void extractContents(GuiGraphicsExtractor context) {}
+
+		@Override
+		protected void updateWidgetNarration(NarrationElementOutput output) {
+			RecipeDisplayEntry entry = entry();
+			ItemStack result = entry == null ? null : displayedResults.get(entry);
+			if (result == null) return;
+			output.add(NarratedElementType.TITLE, Component.translatable("narration.recipe", result.getHoverName()));
+			output.add(NarratedElementType.HINT, Component.literal(canMake(entry) ? "Can make" : "Missing materials"));
+			output.add(NarratedElementType.POSITION, Component.translatable("narrator.position.grid",
+				cell % RECIPES_PER_ROW + 1, Math.min(RECIPES_PER_ROW, displayedRecipes.size() - currentPage * RECIPES_PER_PAGE),
+				cell / RECIPES_PER_ROW + 1, rowsOnPage()));
+			output.add(NarratedElementType.USAGE, Component.literal(isFocused()
+				? "Press Enter to open the recipe" : "Left-click to open the recipe"));
+		}
 	}
 
 	private void previousPage() {
@@ -645,6 +732,7 @@ public class SmartRecipeBookScreen extends Screen {
 		);
 
 		hoveredRecipe = null;
+		RecipeTile hoveredTile = null;
 
 		int startIndex = currentPage * RECIPES_PER_PAGE;
 		for (int i = 0; i < RECIPES_PER_PAGE && startIndex + i < displayedRecipes.size(); i++) {
@@ -657,11 +745,12 @@ public class SmartRecipeBookScreen extends Screen {
 			RecipeDisplayEntry entry = displayedRecipes.get(startIndex + i);
 			ItemStack resultStack = displayedResults.get(entry);
 
-			boolean hovered = mouseX >= slotX && mouseX < slotX + SLOT_SIZE &&
-							  mouseY >= slotY && mouseY < slotY + SLOT_SIZE;
+			// Under the mouse, or holding keyboard focus: whichever the last input was
+			boolean hovered = i < tiles.size() && tiles.get(i).isHighlighted();
 
 			if (hovered) {
 				hoveredRecipe = entry;
+				hoveredTile = tiles.get(i);
 			}
 
 			// Can you make this right now? Said in colour, because the answer used
@@ -736,28 +825,22 @@ public class SmartRecipeBookScreen extends Screen {
 					}
 				}
 
-				context.setComponentTooltipForNextFrame(this.font, tooltip, mouseX, mouseY);
+				// No cursor to follow under the keyboard: beside the focused tile instead
+				boolean keys = minecraft.getLastInputType().isKeyboard() && hoveredTile != null;
+				context.setComponentTooltipForNextFrame(this.font, tooltip,
+					keys ? hoveredTile.getX() + SLOT_SIZE : mouseX, keys ? hoveredTile.getY() : mouseY);
 			}
 		}
 	}
 
 	@Override
 	public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent click, boolean consumed) {
+		// A tile under the pointer is a widget and takes its own click, in super
 		if (minecraft != null && minecraft.options.keyRepeatRecipeOrTrade.matchesMouse(click)
 			&& RepeatRecipe.repeat(minecraft, click.hasShiftDown())) {
 			return true;
 		}
-
-		if (super.mouseClicked(click, consumed)) {
-			return true;
-		}
-
-		if (click.button() == InputConstants.MOUSE_BUTTON_LEFT && hoveredRecipe != null) {
-			openRecipePreview(hoveredRecipe);
-			return true;
-		}
-
-		return false;
+		return super.mouseClicked(click, consumed);
 	}
 
 	private void openRecipePreview(RecipeDisplayEntry entry) {
@@ -796,10 +879,9 @@ public class SmartRecipeBookScreen extends Screen {
 			return true;
 		}
 
-		if (searchField.isFocused()) {
-			return searchField.keyPressed(keyInput);
-		}
-
+		// The focused widget first (the search box, when it has the keys), then Tab and the arrows
+		// between widgets: answering for the search box here, as this used to, kept the keyboard
+		// from ever leaving it
 		return super.keyPressed(keyInput);
 	}
 
