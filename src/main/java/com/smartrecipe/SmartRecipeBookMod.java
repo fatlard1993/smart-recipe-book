@@ -2,6 +2,7 @@ package com.smartrecipe;
 
 import com.smartrecipe.brewing.BrewingRecipesPayload;
 import com.smartrecipe.crafting.AutoCraftExecutor;
+import com.smartrecipe.crafting.RepeatRecipe;
 import com.smartrecipe.recipe.CraftCountTracker;
 import com.smartrecipe.recipe.RecipeCache;
 import com.smartrecipe.recipe.RecipeCatalogPayload;
@@ -33,6 +34,7 @@ public class SmartRecipeBookMod implements ClientModInitializer {
 		// Clean up execution state and recipe cache when disconnecting
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
 			AutoCraftExecutor.reset();
+			RepeatRecipe.reset();
 			RecipeCache.clear();
 			CraftCountTracker.clear();
 		});

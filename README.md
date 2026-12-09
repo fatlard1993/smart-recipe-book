@@ -36,6 +36,10 @@ Want a lantern but only have iron ingots, logs and coal? The book works out the 
 - It warns when the plan needs more free inventory slots than you have.
 - Choose how many with the quantity buttons: `-` / `+` step by one, `--` / `++` by two, and **Max** goes straight to as many as your materials allow.
 
+## Repeat Recipe
+
+**R** (vanilla's *Repeat Recipe/Trade* key, rebindable in Key Binds) lays the last recipe you crafted from the book out again, in the same crafting screen: one step goes into the grid, Shift+R a full stack of it, and one that needs sub-crafting runs the chain again. Inside the book it works once the search box no longer has the keys. Vanilla repeats only from its own panel, which this book replaces.
+
 ## Recipe preview
 
 Click any recipe to see:
