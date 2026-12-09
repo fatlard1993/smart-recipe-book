@@ -29,6 +29,15 @@ public class NavigableRecipeBookScreen extends SmartRecipeBookScreen implements 
 		super(parent, mode, stationCategory);
 	}
 
+	/** Typed as the plain screen so a caller's verifier never has to load this class: see {@link RecipeBookScreens}. */
+	static SmartRecipeBookScreen create(Screen parent, RecipeMode mode) {
+		return new NavigableRecipeBookScreen(parent, mode);
+	}
+
+	static SmartRecipeBookScreen create(Screen parent, RecipeMode mode, String stationCategory) {
+		return new NavigableRecipeBookScreen(parent, mode, stationCategory);
+	}
+
 	@Override
 	public List<NavRegion> navRegions() {
 		List<int[]> slots = recipeSlotBounds();
