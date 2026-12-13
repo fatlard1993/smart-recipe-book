@@ -153,11 +153,13 @@ public class SmartRecipeBookScreen extends Screen {
 		this.recipeMode = mode;
 		this.stationCategory = stationCategory;
 
-		// Determine crafting grid size from parent screen (only relevant for crafting mode).
-		// A station is a bench too, so it gets the same three-by-three assumption.
-		this.craftingGridSize =
-			mode == RecipeMode.CRAFTING || mode == RecipeMode.STATION
-				? detectCraftingGridSize(parent) : 1;
+		// A station's screen is a Pandorical one, which detectCraftingGridSize cannot tell from
+		// an inventory and would size at two by two, hiding every three-wide or three-tall recipe.
+		this.craftingGridSize = switch (mode) {
+			case CRAFTING -> detectCraftingGridSize(parent);
+			case STATION -> 3;
+			default -> 1;
+		};
 	}
 
 	/**

@@ -11,7 +11,8 @@
 			"com.smartrecipe.server.gametest.SmokeTest",
 			"com.smartrecipe.server.gametest.TeachOnPlace",
 			"com.smartrecipe.server.gametest.RepeatRecipeKey",
-			"com.smartrecipe.server.gametest.KeyboardRecipeGrid"
+			"com.smartrecipe.server.gametest.KeyboardRecipeGrid",
+			"com.smartrecipe.server.gametest.StationGridSize"
 		]
 	},
 	"depends": {
