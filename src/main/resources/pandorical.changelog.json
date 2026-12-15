@@ -1,7 +1,8 @@
 {
   "overview": [
-    "Replaces the game's recipe book with one that searches properly and crafts the intermediate parts for you, so a thing you want is a click rather than a dig through lists."
+    "The recipe book shows what you can make from what you carry, and crafts the steps between: holding iron ingots, logs and coal, a lantern is one click, with nuggets, planks, sticks and torches made on the way."
   ],
+  "group": "Storage and crafting",
   "versions": {
     "1.2.17": [
       "A modded bench's recipe book lists its three-wide and three-tall recipes: a fletching table's showed only those that fit two by two."

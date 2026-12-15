@@ -1,18 +1,6 @@
 # Smart Recipe Book
 
-A Fabric mod that replaces the vanilla recipe book with one that shows what you can make from what you are carrying, and crafts the intermediate items for you.
-
-## Installing
-
-The book belongs on both sides: the same jar goes on your client, which draws the book, and on the server, which sends the client the full recipe list and the brewing recipes and teaches a recipe when you click it. Either half runs without the other, with less:
-
-| Installed on | You get |
-|---|---|
-| Client only | The book, listing the recipes you have unlocked. Sub-crafting chains only through those. |
-| Client and server | Every recipe an advancement can teach, unlocked or not, so sub-crafting chains through all of them. Clicking a recipe you have not unlocked teaches it to you. The brewing stand gets a book. |
-| Singleplayer | The same as client and server. |
-
-A player connecting without the mod gets the vanilla book and is sent nothing. Pandorical is optional; with it on the client, modded crafting stations get the book and the book works with gamepad navigation (see below).
+The recipe book, replaced with one that shows what you can make from what you are carrying, and crafts the intermediate items for you.
 
 ## Opening it
 
@@ -36,7 +24,7 @@ Want a lantern but only have iron ingots, logs and coal? The book works out the 
 - It warns when the plan needs more free inventory slots than you have.
 - Choose how many with the quantity buttons: `-` / `+` step by one, `--` / `++` by two, and **Max** goes straight to as many as your materials allow.
 
-## Repeat Recipe
+## Repeat recipe
 
 **R** (vanilla's *Repeat Recipe/Trade* key, rebindable in Key Binds) lays the last recipe you crafted from the book out again, in the same crafting screen: one step goes into the grid, Shift+R a full stack of it, and one that needs sub-crafting runs the chain again. Inside the book it works once the search box no longer has the keys. Vanilla repeats only from its own panel, which this book replaces.
 
@@ -72,12 +60,27 @@ With the mod on the server, the brewing stand gets a book button listing the bre
 - **Pandorical crafting stations** - Any Pandorical station screen that declares a recipe book category (fletch-craft's fletching table, for one) gets the book button, filtered to that category. Craft asks the station to lay the recipe out in its own grid; there is no sub-crafting there.
 - **[couch-controls](https://github.com/fatlard1993/couch-controls)** - With Pandorical installed, a gamepad can move between the recipes on the page as well as the search box, filter and pager.
 - **Backpack Inventory** - The book detects its crafting grid size.
-- **EMI and REI** - They replace the recipe book too, so with either installed the two would fight over it; the manifest lists them as conflicts, so the loader says so at startup.
 
-## Development
+## For server owners
+
+### Installing
+
+The book belongs on both sides: the same jar goes on your client, which draws the book, and on the server, which sends the client the full recipe list and the brewing recipes and teaches a recipe when you click it. Either half runs without the other, with less:
+
+| Installed on | You get |
+|---|---|
+| Client only | The book, listing the recipes you have unlocked. Sub-crafting chains only through those. |
+| Client and server | Every recipe an advancement can teach, unlocked or not, so sub-crafting chains through all of them. Clicking a recipe you have not unlocked teaches it to you. The brewing stand gets a book. |
+| Singleplayer | The same as client and server. |
+
+A player connecting without the mod gets the vanilla book and is sent nothing. Pandorical is optional; with it on the client, modded crafting stations get the book and the book works with gamepad navigation (see Other mods).
+
+EMI and REI replace the recipe book too, so with either installed the two would fight over it; the manifest lists them as conflicts, so the loader says so at startup.
+
+### Development
 
 Installing and building are in [DEVELOPMENT.md](DEVELOPMENT.md).
 
-## License
+### License
 
 MIT, see [LICENSE](LICENSE).
