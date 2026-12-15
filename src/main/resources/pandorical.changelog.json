@@ -4,6 +4,9 @@
   ],
   "group": "Storage and crafting",
   "versions": {
+    "1.2.18": [
+      "Names the mods that do the same job as conflicts, so the loader says so at startup, and the readme says why."
+    ],
     "1.2.17": [
       "A modded bench's recipe book lists its three-wide and three-tall recipes: a fletching table's showed only those that fit two by two."
     ],
