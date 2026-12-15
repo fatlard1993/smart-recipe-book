@@ -18,9 +18,6 @@
     "1.2.14": [
       "The demo's guide is Librarian as a villager, where npcd is installed."
     ],
-    "1.2.13": [
-      "Clicking a recipe you have not unlocked teaches it on the server thread, and only if some advancement could have taught it, so a modified client can no longer learn recipes a mod keeps out of the book."
-    ],
     "1.2.12": [
       "Mixins compile at Java 25's level, as the rest of the mod and the suite do.",
       "The brewing book is rebuilt for each world, so a singleplayer world never lists the last world's data pack brews."
