@@ -77,6 +77,10 @@ A player connecting without the mod gets the vanilla book and is sent nothing. P
 
 EMI and REI replace the recipe book too, so with either installed the two would fight over it; the manifest lists them as conflicts, so the loader says so at startup.
 
+### Mods that do the same job
+
+Better Recipe Book changes the same recipe book. Each is listed as a conflict in this mod's manifest, so the loader says so at startup.
+
 ### Development
 
 Installing and building are in [DEVELOPMENT.md](DEVELOPMENT.md).

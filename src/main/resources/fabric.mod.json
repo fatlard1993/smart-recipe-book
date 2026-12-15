@@ -29,6 +29,7 @@
 		"pandorical": "*"
 	},
 	"conflicts": {
+		"brb": "*",
 		"emi": "*",
 		"roughlyenoughitems": "*"
 	},
