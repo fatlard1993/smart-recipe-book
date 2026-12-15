@@ -714,7 +714,7 @@ public class SmartRecipeBookScreen extends Screen {
 			? recipeMode.getDisplayName()
 			: (craftingGridSize == 3 ? "3x3 Crafting Table" : "2x2 Inventory");
 		context.text(this.font,
-			Component.literal(modeLabel + "  -  " + displayedRecipes.size()),
+			Component.literal(modeLabel + ": " + displayedRecipes.size()),
 			gridX + this.font.width("Recipes") + 8, titleY, 0xFF8C8C92, false);
 
 		// An item over the toggle, so the button says what it does with a picture as
