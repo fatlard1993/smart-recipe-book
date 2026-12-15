@@ -33,6 +33,7 @@
 		"roughlyenoughitems": "*"
 	},
 	"custom": {
+		"suite": { "packs": ["client", "server", "singleplayer"] },
 		"modmenu": {
 			"links": {
 				"modmenu.donate": "https://github.com/sponsors/fatlard1993"
