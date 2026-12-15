@@ -13,20 +13,18 @@
       "The recipe grid works by keyboard: Tab and the arrows reach the recipes, Enter opens one, and the narrator reads each with whether you can make it and its column and row."
     ],
     "1.2.15": [
-      "Runs on Minecraft 26.4, and builds against Fabric API 0.169.2 and Loader 0.20.1, the suite's pin."
+      "Runs on Minecraft 26.4."
     ],
     "1.2.14": [
       "The demo's guide is Librarian as a villager, where npcd is installed."
     ],
     "1.2.13": [
-      "Builds against Fabric API 0.168.0 and Loader 0.20.1, the suite's pin.",
       "Clicking a recipe you have not unlocked teaches it on the server thread, and only if some advancement could have taught it, so a modified client can no longer learn recipes a mod keeps out of the book."
     ],
     "1.2.12": [
       "Mixins compile at Java 25's level, as the rest of the mod and the suite do.",
       "The brewing book is rebuilt for each world, so a singleplayer world never lists the last world's data pack brews.",
-      "A mod menu icon: the recipe book open on a crafting chain, a log, an arrow to its planks, an arrow across the spine to a wooden pickaxe in a slot lit the book's craftable green.",
-      "Describes itself in one short line of what it adds."
+      "A mod menu icon: the recipe book open on a crafting chain, a log, an arrow to its planks, an arrow across the spine to a wooden pickaxe in a slot lit the book's craftable green."
     ],
     "1.2.11": [
       "The mods that do the same job are listed as conflicts, so the loader says so at startup, and the readme says why."
@@ -39,9 +37,6 @@
     ],
     "1.2.8": [
       "A demo to play in PvP Dimensions' onboarding."
-    ],
-    "1.2.7": [
-      "Drop changelog notes for changes nothing in the game shows."
     ],
     "1.2.3": [
       "Where one result has several recipes, arrows by the title step through them.",
