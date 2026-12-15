@@ -16,7 +16,7 @@
       "Runs on Minecraft 26.4."
     ],
     "1.2.14": [
-      "The demo's guide is Librarian as a villager, where npcd is installed."
+      "Librarian, a villager, meets you in its demo."
     ],
     "1.2.12": [
       "Mixins compile at Java 25's level, as the rest of the mod and the suite do.",
@@ -32,7 +32,7 @@
       "The recipe book works out each tile's result once per search or filter, not every frame."
     ],
     "1.2.8": [
-      "A demo to play in PvP Dimensions' onboarding."
+      "A short demo to play, from Play demo on its page in the mod menu."
     ],
     "1.2.3": [
       "Where one result has several recipes, arrows by the title step through them.",
