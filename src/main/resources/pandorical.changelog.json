@@ -15,9 +15,6 @@
       "Repeat recipe (R) lays the last recipe crafted from the book out again, in the crafting screen it was made in.",
       "The recipe grid works by keyboard: Tab and the arrows reach the recipes, Enter opens one, and the narrator reads each with whether you can make it and its column and row."
     ],
-    "1.2.15": [
-      "Runs on Minecraft 26.4."
-    ],
     "1.2.14": [
       "Librarian, a villager, meets you in its demo."
     ],
