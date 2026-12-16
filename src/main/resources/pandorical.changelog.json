@@ -4,6 +4,10 @@
   ],
   "group": "Storage and crafting",
   "versions": {
+    "1.2.19": [
+      "Shows what any item goes into: press U over it in your inventory, a chest or a bench, or right-click it in the book.",
+      "A recipe's ingredients can be reached by keyboard and read by the narrator: Enter opens one's recipe, U its uses."
+    ],
     "1.2.18": [
       "Names the mods that do the same job as conflicts, so the loader says so at startup, and the readme says why."
     ],
