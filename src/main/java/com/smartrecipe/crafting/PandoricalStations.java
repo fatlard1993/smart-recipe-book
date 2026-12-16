@@ -28,6 +28,12 @@ final class PandoricalStations {
 		return def != null && def.recipeStation().isPresent() ? def : null;
 	}
 
+	/** The recipe book category of the station the player has open, or null. */
+	static String openCategory(Minecraft client) {
+		OpenScreenS2C def = openStation(client);
+		return def == null ? null : def.recipeStation().orElse(null);
+	}
+
 	/**
 	 * Ask the station to lay the recipe out in its own grid; true when it was asked.
 	 *

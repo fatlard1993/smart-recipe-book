@@ -2,6 +2,7 @@ package com.smartrecipe.screen;
 
 import com.smartrecipe.SmartRecipeBookMod;
 import com.smartrecipe.crafting.AutoCraftExecutor;
+import com.smartrecipe.crafting.CraftHere;
 import com.smartrecipe.crafting.CraftPacketSender;
 import com.smartrecipe.crafting.RepeatRecipe;
 import com.smartrecipe.recipe.CraftingPlan;
@@ -26,6 +27,8 @@ import net.minecraft.world.item.crafting.display.ShapedCraftingRecipeDisplay;
 import net.minecraft.world.item.crafting.display.ShapelessCraftingRecipeDisplay;
 import net.minecraft.world.item.crafting.display.SlotDisplay;
 import net.minecraft.world.item.crafting.display.SlotDisplayContext;
+import net.minecraft.world.item.crafting.display.SmithingRecipeDisplay;
+import net.minecraft.world.item.crafting.display.StonecutterRecipeDisplay;
 
 /**
  * Preview screen shown when clicking a recipe in the recipe book.
@@ -41,6 +44,12 @@ public class RecipePreviewScreen extends Screen {
 	/** The grid size this screen was opened for, before a furnace recipe narrows it: what a sibling recipe is opened with. */
 	private final int gridSizeAsked;
 	private final boolean isFurnaceRecipe;
+	/**
+	 * Shown to read, not to make: a furnace or brew, which nothing here can load, or a recipe from
+	 * a station other than the one open, which a Craft button would send to a menu that cannot
+	 * place it. No quantity row, a Close where Craft would be, and a line saying where it is made.
+	 */
+	private final boolean lookupOnly;
 
 	private CraftingPlan craftingPlan;
 
@@ -148,6 +157,7 @@ public class RecipePreviewScreen extends Screen {
 		this.craftingGridSize = isFurnaceRecipe ? 1 : craftingGridSize;
 
 		Minecraft client = Minecraft.getInstance();
+		this.lookupOnly = !CraftHere.canCraft(client, recipe);
 		if (client.level != null) {
 			ContextMap contextParams = SlotDisplayContext.fromLevel(client.level);
 			List<ItemStack> results = recipe.resultItems(contextParams);
@@ -183,7 +193,7 @@ public class RecipePreviewScreen extends Screen {
 				.bounds(panelX + PANEL_WIDTH - 22, panelY + 5, 16, 14).build());
 		}
 
-		if (!isFurnaceRecipe) {
+		if (!lookupOnly) {
 			// One row, symmetric about the panel's middle: the coarse steppers outside the fine
 			// ones, and Max in the centre where the eye already is because the count sits above
 			// it. Every offset below is measured from that middle rather than written down, so
@@ -223,8 +233,7 @@ public class RecipePreviewScreen extends Screen {
 			this.addRenderableWidget(coarsePlusButton);
 		}
 
-		if (isFurnaceRecipe) {
-			// For furnace recipes, just show a close button (can't auto-smelt)
+		if (lookupOnly) {
 			craftButton = Button.builder(
 				Component.literal("Close"),
 				button -> onClose()
@@ -294,6 +303,9 @@ public class RecipePreviewScreen extends Screen {
 			craftingPlan = null;
 		} else if (isFurnaceRecipe) {
 			canCraft = hasSmeltingIngredient(contextParams);
+			craftingPlan = null;
+		} else if (lookupOnly) {
+			canCraft = false;
 			craftingPlan = null;
 		} else {
 			// A station has no grid of the player's own to plan through, so it takes the same
@@ -401,7 +413,11 @@ public class RecipePreviewScreen extends Screen {
 
 		drawCraftingGrid(context, panelX, panelY + 25, mouseX, mouseY);
 
-		if (!isFurnaceRecipe) {
+		if (lookupOnly && !isBrewingRecipe) {
+			drawStationLine(context, panelX, panelY + PANEL_HEIGHT - 48);
+		}
+
+		if (!lookupOnly) {
 			String quantityText = "Quantity: " + itemsFor(craftQuantity);
 			if (maxCraftable > 1) {
 				quantityText += " / " + itemsFor(maxCraftable);
@@ -455,6 +471,7 @@ public class RecipePreviewScreen extends Screen {
 					tooltip.add(Component.translatableWithFallback("smart-recipe-book.hint.recipe", "[Click to view recipe]").withStyle(ChatFormatting.AQUA));
 				}
 			}
+			tooltip.add(Component.translatableWithFallback("smart-recipe-book.hint.uses", "[Right-click or U for its uses]").withStyle(ChatFormatting.AQUA));
 
 			context.setComponentTooltipForNextFrame(this.font, tooltip, mouseX, mouseY);
 		}
@@ -483,6 +500,11 @@ public class RecipePreviewScreen extends Screen {
 		// Handle furnace recipes separately
 		if (display instanceof FurnaceRecipeDisplay furnaceDisplay) {
 			drawFurnaceRecipe(context, panelX, startY, mouseX, mouseY, furnaceDisplay, contextParams);
+			return;
+		}
+
+		if (display instanceof StonecutterRecipeDisplay || display instanceof SmithingRecipeDisplay) {
+			drawInputRow(context, panelX, startY + 10, mouseX, mouseY, RecipeCache.inputsOf(display), contextParams);
 			return;
 		}
 
@@ -594,6 +616,65 @@ public class RecipePreviewScreen extends Screen {
 		if (resultStack.getCount() > 1) {
 			context.itemDecorations(this.font, resultStack, resultX + 1, resultY + 1);
 		}
+	}
+
+	/**
+	 * A stonecutter's or smithing table's recipe: its inputs side by side, then what comes out.
+	 * Each input shows its first option; the stonecutter and the smithing table take one item per
+	 * slot, so a row reads the way the station's own screen does.
+	 */
+	private void drawInputRow(GuiGraphicsExtractor context, int panelX, int y, int mouseX, int mouseY,
+							  List<SlotDisplay> inputs, ContextMap contextParams) {
+		List<ItemStack> shown = new ArrayList<>();
+		for (SlotDisplay slot : inputs) {
+			ItemStack first = ItemStack.EMPTY;
+			for (ItemStack option : RecipeCache.resolve(slot, contextParams)) {
+				if (!option.isEmpty()) { first = option; break; }
+			}
+			if (!first.isEmpty()) shown.add(first);
+		}
+
+		int totalWidth = shown.size() * (SLOT_SIZE + 2) + 20 + SLOT_SIZE;
+		int x = panelX + (PANEL_WIDTH - totalWidth) / 2;
+		for (ItemStack stack : shown) {
+			context.fill(x, y, x + SLOT_SIZE, y + SLOT_SIZE, 0xFF3A3A3A);
+			context.item(stack, x + 1, y + 1);
+			SlotInfo slotInfo = new SlotInfo(x, y, stack);
+			ingredientSlots.add(slotInfo);
+			if (mouseX >= x && mouseX < x + SLOT_SIZE && mouseY >= y && mouseY < y + SLOT_SIZE) {
+				hoveredSlot = slotInfo;
+			}
+			if (playerInventory.getOrDefault(stack.getItem(), 0) == 0) {
+				context.fill(x, y, x + SLOT_SIZE, y + SLOT_SIZE, 0x40FF4444);
+			}
+			x += SLOT_SIZE + 2;
+		}
+
+		context.text(this.font, Component.literal("→"), x + 4, y + 5, 0xFFFFFFFF);
+		x += 20;
+		context.fill(x, y, x + SLOT_SIZE, y + SLOT_SIZE, 0xFF3A3A3A);
+		context.item(resultStack, x + 1, y + 1);
+		if (resultStack.getCount() > 1) context.itemDecorations(this.font, resultStack, x + 1, y + 1);
+		resultSlot = new SlotInfo(x, y, resultStack);
+		if (mouseX >= x && mouseX < x + SLOT_SIZE && mouseY >= y && mouseY < y + SLOT_SIZE) {
+			hoveredSlot = resultSlot;
+		}
+	}
+
+	/** "Made at" and the station's own block, so a recipe from somewhere else says where to go. */
+	private void drawStationLine(GuiGraphicsExtractor context, int panelX, int y) {
+		if (minecraft == null || minecraft.level == null) return;
+		ContextMap contextParams = SlotDisplayContext.fromLevel(minecraft.level);
+		Component name = CraftHere.stationName(recipe, contextParams);
+		if (name.getString().isEmpty()) return;
+		ItemStack icon = CraftHere.station(recipe, contextParams);
+
+		Component label = Component.translatableWithFallback("smart-recipe-book.made_at", "Made at %s", name);
+		int textW = this.font.width(label);
+		int iconW = icon.isEmpty() ? 0 : 18;
+		int x = panelX + (PANEL_WIDTH - textW - iconW) / 2;
+		if (!icon.isEmpty()) context.item(icon, x, y - 4);
+		context.text(this.font, label, x + iconW, y, 0xFFBEBEC4);
 	}
 
 	/** Slots drawn per ingredient row; vanilla brewing never needs more than the first. */
@@ -942,7 +1023,7 @@ public class RecipePreviewScreen extends Screen {
 	}
 
 	private void craftRecipe() {
-		if (!canCraft || minecraft == null) return;
+		if (lookupOnly || !canCraft || minecraft == null) return;
 
 		if (serverPlacedRecipe) {
 			// Never craftAll. There is no ingredient list to count here, so the screen offers a
@@ -1004,7 +1085,18 @@ public class RecipePreviewScreen extends Screen {
 			}
 		}
 
+		if (click.button() == InputConstants.MOUSE_BUTTON_RIGHT && showUses()) {
+			return true;
+		}
+
 		return false;
+	}
+
+	/** Opens the uses of whatever slot is under the pointer; false when there is none. */
+	private boolean showUses() {
+		if (hoveredSlot == null || hoveredSlot.stack.isEmpty() || minecraft == null) return false;
+		minecraft.gui.setScreen(new UsesScreen(this, hoveredSlot.stack, gridSizeAsked));
+		return true;
 	}
 
 	private boolean isMouseOverButton(Button button, double mouseX, double mouseY) {
@@ -1018,6 +1110,9 @@ public class RecipePreviewScreen extends Screen {
 
 		if (keyInput.isEscape()) {
 			onClose();
+			return true;
+		}
+		if (UsesKey.matches(keyInput) && showUses()) {
 			return true;
 		}
 		return super.keyPressed(keyInput);

@@ -40,6 +40,17 @@ Click any recipe to see:
 - Its availability: no tint means you have it, yellow means you do not but something makes it, red means you do not and nothing makes it.
 - Click an ingredient to jump to its recipe.
 - Scroll through recipes with many input options.
+- Right-click any item in it, or press **U** over it, to see its uses.
+
+## Uses
+
+Press **U** over any item, in your inventory, a chest, a furnace or a modded bench, to see everything it goes into: crafting, smelting, the stonecutter, the smithing table, the brewing stand and any modded bench on the server. In the book, right-click a recipe for the uses of what it makes.
+
+- One tile per thing it makes at one place, and the preview steps through the recipes when there are several.
+- What you can make where you stand comes first, lit green. The rest say where they are made ("Made at Stonecutter").
+- A recipe from somewhere else opens to read, with a Close button where Craft would be: the book crafts only at the station that makes it.
+- Right-click a tile, or press U over it, for the uses of that in turn.
+- **U** can be rebound under Smart Recipe Book in Key Binds.
 
 ## Furnaces
 

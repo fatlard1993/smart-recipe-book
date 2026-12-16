@@ -40,6 +40,10 @@ xvfb-run -a -s "-screen 0 2048x1152x24" ./gradlew runClientGameTest -Ptest.level
 `SmokeTest` loads the mod and joins a world. At the full level, `TeachOnPlace` sends the game's own
 place-recipe handler a teachable recipe the player does not know (oak planks), which it must learn,
 and `kept_out`, a recipe the test's data pack adds and no advancement teaches, which it must not.
+`UsesOfAnItem` presses U over cobblestone in the inventory: its uses must take in the stonecutter,
+smelting and the furnace, coal must not be listed under every smelt it only fuels, and from the
+inventory's grid a crafting table offers Craft while stairs from the stonecutter and a three-wide
+furnace offer only Close.
 
 ## Building
 

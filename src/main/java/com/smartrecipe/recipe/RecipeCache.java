@@ -19,6 +19,8 @@ import net.minecraft.world.item.crafting.display.RecipeDisplayId;
 import net.minecraft.world.item.crafting.display.ShapedCraftingRecipeDisplay;
 import net.minecraft.world.item.crafting.display.ShapelessCraftingRecipeDisplay;
 import net.minecraft.world.item.crafting.display.SlotDisplay;
+import net.minecraft.world.item.crafting.display.SmithingRecipeDisplay;
+import net.minecraft.world.item.crafting.display.StonecutterRecipeDisplay;
 import net.minecraft.world.item.crafting.display.SlotDisplayContext;
 import net.minecraft.world.level.Level;
 
@@ -184,6 +186,7 @@ public class RecipeCache {
 	}
 
 	private static void invalidateCache() {
+		usesByItem = null;
 		cachedCollections = null;
 		cachedByCategory = null;
 		recipesByResult.clear();
@@ -191,6 +194,66 @@ public class RecipeCache {
 		craftingByResult = null;
 		resolved.clear();
 		generation++;
+	}
+
+	// --- Uses ---
+
+	/** Item → every recipe that takes it in, built on first ask after any change to the recipes. */
+	private static Map<Item, List<RecipeDisplayEntry>> usesByItem = null;
+
+	/**
+	 * What goes into a recipe: the slots a player fills, and nothing else.
+	 *
+	 * <p>A furnace's fuel is left out. Every fuel burns every smelt, so counting it would list the
+	 * whole furnace book under coal and bury the uses that are particular to the item.
+	 */
+	public static List<SlotDisplay> inputsOf(RecipeDisplay display) {
+		if (display instanceof ShapedCraftingRecipeDisplay shaped) return shaped.ingredients();
+		if (display instanceof ShapelessCraftingRecipeDisplay shapeless) return shapeless.ingredients();
+		if (display instanceof FurnaceRecipeDisplay furnace) return List.of(furnace.ingredient());
+		if (display instanceof StonecutterRecipeDisplay cutter) return List.of(cutter.input());
+		if (display instanceof SmithingRecipeDisplay smithing)
+			return List.of(smithing.template(), smithing.base(), smithing.addition());
+		return List.of();
+	}
+
+	/**
+	 * Every recipe this stack goes into, at any station: crafting, furnaces, the stonecutter, the
+	 * smithing table, the brewing stand and any modded bench whose recipes the server sent.
+	 *
+	 * <p>Matched on the item, except in brewing, where the item alone says "a potion" and a brew
+	 * starts from one potion in particular.
+	 */
+	public static List<RecipeDisplayEntry> findUses(ItemStack stack, Level world) {
+		if (stack.isEmpty() || world == null) return List.of();
+		if (usesByItem == null) {
+			ContextMap contextParams = SlotDisplayContext.fromLevel(world);
+			Map<Item, List<RecipeDisplayEntry>> index = new HashMap<>();
+			for (RecipeDisplayEntry entry : view()) {
+				Set<Item> seen = new HashSet<>();
+				try {
+					for (SlotDisplay slot : inputsOf(entry.display())) {
+						for (ItemStack option : resolve(slot, contextParams)) {
+							if (!option.isEmpty() && seen.add(option.getItem())) {
+								index.computeIfAbsent(option.getItem(), k -> new ArrayList<>()).add(entry);
+							}
+						}
+					}
+				} catch (Exception e) {
+					SmartRecipeBookMod.LOGGER.debug("Skipped recipe while indexing uses: {}", e.getMessage());
+				}
+			}
+			usesByItem = index;
+		}
+
+		List<RecipeDisplayEntry> uses = new ArrayList<>(usesByItem.getOrDefault(stack.getItem(), List.of()));
+		for (Map.Entry<RecipeDisplayId, BrewingRecipeEntry> brew : brewing.entrySet()) {
+			BrewingRecipeEntry recipe = brew.getValue();
+			boolean takes = recipe.inputs().stream().anyMatch(in -> ItemStack.isSameItemSameComponents(in, stack))
+				|| recipe.reagents().stream().anyMatch(in -> ItemStack.isSameItem(in, stack));
+			if (takes) uses.add(brewingDisplayById.get(brew.getKey()));
+		}
+		return uses;
 	}
 
 	/** The stacks a slot stands for, resolved once per recipe set. Read-only: the lists are shared. */
@@ -322,7 +385,7 @@ public class RecipeCache {
 	}
 
 	/** Whether this recipe belongs to a station the vanilla book speaks for. */
-	private static boolean isVanillaStation(RecipeDisplayEntry entry) {
+	public static boolean isVanillaStation(RecipeDisplayEntry entry) {
 		var key = net.minecraft.core.registries.BuiltInRegistries.RECIPE_BOOK_CATEGORY
 			.getKey(entry.category());
 		return key == null || key.getNamespace().equals("minecraft");

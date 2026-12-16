@@ -6,6 +6,7 @@ import com.smartrecipe.crafting.RepeatRecipe;
 import com.smartrecipe.recipe.CraftCountTracker;
 import com.smartrecipe.recipe.RecipeCache;
 import com.smartrecipe.recipe.RecipeCatalogPayload;
+import com.smartrecipe.screen.UsesKey;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
@@ -22,6 +23,7 @@ public class SmartRecipeBookMod implements ClientModInitializer {
 		LOGGER.info("Smart Recipe Book initialized");
 
 		ClientTickEvents.END_CLIENT_TICK.register(AutoCraftExecutor::onClientTick);
+		UsesKey.register();
 
 		// Registering this receiver is also how the server learns to send it: Fabric answers
 		// canSend() from the receivers a client declares, so a server running this mod tells

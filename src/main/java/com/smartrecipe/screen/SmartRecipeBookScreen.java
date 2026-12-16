@@ -835,8 +835,25 @@ public class SmartRecipeBookScreen extends Screen {
 		}
 	}
 
+	/** Opens what the hovered or focused recipe's result goes into; false when no tile is lit. */
+	private boolean showUsesOfLitTile() {
+		if (minecraft == null) return false;
+		for (RecipeTile tile : tiles) {
+			RecipeDisplayEntry entry = tile.entry();
+			ItemStack result = entry == null ? null : displayedResults.get(entry);
+			if (result != null && tile.isHighlighted()) {
+				minecraft.gui.setScreen(new UsesScreen(this, result, craftingGridSize));
+				return true;
+			}
+		}
+		return false;
+	}
+
 	@Override
 	public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent click, boolean consumed) {
+		if (click.button() == 1 && showUsesOfLitTile()) {
+			return true;
+		}
 		// A tile under the pointer is a widget and takes its own click, in super
 		if (minecraft != null && minecraft.options.keyRepeatRecipeOrTrade.matchesMouse(click)
 			&& RepeatRecipe.repeat(minecraft, click.hasShiftDown())) {
@@ -878,6 +895,10 @@ public class SmartRecipeBookScreen extends Screen {
 		// have taken it, is kept shut while this book is in use
 		if (minecraft != null && minecraft.options.keyRepeatRecipeOrTrade.matches(keyInput)
 			&& !isInputCaptured() && RepeatRecipe.repeat(minecraft, keyInput.hasShiftDown())) {
+			return true;
+		}
+
+		if (UsesKey.matches(keyInput) && !isInputCaptured() && showUsesOfLitTile()) {
 			return true;
 		}
 

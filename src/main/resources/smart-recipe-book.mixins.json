@@ -13,6 +13,7 @@
   "client": [
     "BrewingStandBookMixin",
     "ClientPlayNetworkHandlerMixin",
+    "ContainerScreenUsesMixin",
     "PandoricalStationBookMixin",
     "RecipeBookScreenRepeatMixin",
     "RecipeBookWidgetMixin",

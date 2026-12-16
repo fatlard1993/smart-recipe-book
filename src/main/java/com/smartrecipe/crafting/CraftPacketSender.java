@@ -46,4 +46,9 @@ public class CraftPacketSender {
 	public static boolean atStation(Minecraft client) {
 		return PANDORICAL_LOADED && PandoricalStations.openStation(client) != null;
 	}
+
+	/** The recipe book category of the Pandorical station the player has open, or null. */
+	public static String openStationCategory(Minecraft client) {
+		return PANDORICAL_LOADED ? PandoricalStations.openCategory(client) : null;
+	}
 }

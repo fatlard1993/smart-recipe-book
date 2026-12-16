@@ -6,5 +6,12 @@
   "smart-recipe-book.hint.scroll_up": "\u25b2 scroll",
   "smart-recipe-book.hint.scroll_up.controller": "\u25b2 [scroll_up]",
   "smart-recipe-book.hint.scroll_down": "\u25bc scroll",
-  "smart-recipe-book.hint.scroll_down.controller": "\u25bc [scroll_down]"
+  "smart-recipe-book.hint.scroll_down.controller": "\u25bc [scroll_down]",
+  "smart-recipe-book.hint.uses": "[Right-click or U for its uses]",
+  "smart-recipe-book.made_at": "Made at %s",
+  "smart-recipe-book.uses.title": "Uses of %s",
+  "smart-recipe-book.uses.none": "Nothing here is made from this",
+  "key.smart-recipe-book.uses": "Show what an item is used in",
+  "key.category.smart-recipe-book.main": "Smart Recipe Book",
+  "smart-recipe-book.hint.uses.controller": "[Press [secondary] for its uses]"
 }
