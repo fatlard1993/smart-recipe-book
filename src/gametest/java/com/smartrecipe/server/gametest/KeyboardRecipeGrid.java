@@ -110,7 +110,7 @@ public final class KeyboardRecipeGrid implements FabricClientGameTest {
 		return shown;
 	}
 
-	private static NarrationElementOutput collector(List<String> out) {
+	static NarrationElementOutput collector(List<String> out) {
 		return new NarrationElementOutput() {
 			@Override
 			public void add(NarratedElementType type, NarrationThunk<?> contents) {

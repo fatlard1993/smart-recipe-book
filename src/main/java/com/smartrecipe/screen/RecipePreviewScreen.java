@@ -188,9 +188,16 @@ public class RecipePreviewScreen extends Screen {
 
 		if (choices.size() > 1) {
 			this.addRenderableWidget(Button.builder(Component.literal("◀"), b -> showChoice(choice - 1))
+				.createNarration(spoken("Previous recipe"))
 				.bounds(panelX + 6, panelY + 5, 16, 14).build());
 			this.addRenderableWidget(Button.builder(Component.literal("▶"), b -> showChoice(choice + 1))
+				.createNarration(spoken("Next recipe"))
 				.bounds(panelX + PANEL_WIDTH - 22, panelY + 5, 16, 14).build());
+		}
+
+		slotButtons.clear();
+		for (int i = 0; i < SLOT_BUTTONS; i++) {
+			slotButtons.add(this.addRenderableWidget(new SlotButton()));
 		}
 
 		if (!lookupOnly) {
@@ -203,13 +210,13 @@ public class RecipePreviewScreen extends Screen {
 			coarseMinusButton = Button.builder(
 				Component.literal("--"),
 				button -> adjustQuantity(-COARSE_STEP)
-			).bounds(middle - MAX_W / 2 - GAP - STEP_W - GAP - STEP_W, quantityY, STEP_W, 20).build();
+			).createNarration(spoken("Two fewer")).bounds(middle - MAX_W / 2 - GAP - STEP_W - GAP - STEP_W, quantityY, STEP_W, 20).build();
 			this.addRenderableWidget(coarseMinusButton);
 
 			minusButton = Button.builder(
 				Component.literal("-"),
 				button -> adjustQuantity(-1)
-			).bounds(middle - MAX_W / 2 - GAP - STEP_W, quantityY, STEP_W, 20).build();
+			).createNarration(spoken("One fewer")).bounds(middle - MAX_W / 2 - GAP - STEP_W, quantityY, STEP_W, 20).build();
 			this.addRenderableWidget(minusButton);
 
 			// Tapping + up to a full stack is the same instruction thirty times over, and the
@@ -223,13 +230,13 @@ public class RecipePreviewScreen extends Screen {
 			plusButton = Button.builder(
 				Component.literal("+"),
 				button -> adjustQuantity(1)
-			).bounds(middle + MAX_W / 2 + GAP, quantityY, STEP_W, 20).build();
+			).createNarration(spoken("One more")).bounds(middle + MAX_W / 2 + GAP, quantityY, STEP_W, 20).build();
 			this.addRenderableWidget(plusButton);
 
 			coarsePlusButton = Button.builder(
 				Component.literal("++"),
 				button -> adjustQuantity(COARSE_STEP)
-			).bounds(middle + MAX_W / 2 + GAP + STEP_W + GAP, quantityY, STEP_W, 20).build();
+			).createNarration(spoken("Two more")).bounds(middle + MAX_W / 2 + GAP + STEP_W + GAP, quantityY, STEP_W, 20).build();
 			this.addRenderableWidget(coarsePlusButton);
 		}
 
@@ -242,7 +249,9 @@ public class RecipePreviewScreen extends Screen {
 			craftButton = Button.builder(
 				Component.literal("Craft"),
 				button -> craftRecipe()
-			).bounds(panelX + 10, panelY + PANEL_HEIGHT - 30, 95, 20).build();
+			).createNarration(name -> Component.translatable("gui.narrate.button",
+				Component.literal("Craft " + itemsFor(craftQuantity) + " " + resultStack.getHoverName().getString())))
+			.bounds(panelX + 10, panelY + PANEL_HEIGHT - 30, 95, 20).build();
 			craftButton.active = canCraft;
 		}
 		this.addRenderableWidget(craftButton);
@@ -412,6 +421,11 @@ public class RecipePreviewScreen extends Screen {
 		);
 
 		drawCraftingGrid(context, panelX, panelY + 25, mouseX, mouseY);
+		syncSlotButtons();
+		boolean keys = minecraft != null && minecraft.getLastInputType().isKeyboard();
+		if (keys && getFocused() instanceof SlotButton focused && focused.info != null) {
+			hoveredSlot = focused.info;
+		}
 
 		if (lookupOnly && !isBrewingRecipe) {
 			drawStationLine(context, panelX, panelY + PANEL_HEIGHT - 48);
@@ -473,7 +487,98 @@ public class RecipePreviewScreen extends Screen {
 			}
 			tooltip.add(Component.translatableWithFallback("smart-recipe-book.hint.uses", "[Right-click or U for its uses]").withStyle(ChatFormatting.AQUA));
 
-			context.setComponentTooltipForNextFrame(this.font, tooltip, mouseX, mouseY);
+			boolean keyboardTip = minecraft != null && minecraft.getLastInputType().isKeyboard()
+				&& getFocused() instanceof SlotButton;
+			context.setComponentTooltipForNextFrame(this.font, tooltip,
+				keyboardTip ? hoveredSlot.x + SLOT_SIZE : mouseX, keyboardTip ? hoveredSlot.y : mouseY);
+		}
+	}
+
+	/** Enough for the widest layout: a furnace's twelve visible sources and its result. */
+	private static final int SLOT_BUTTONS = 13;
+	private final List<SlotButton> slotButtons = new ArrayList<>();
+
+	private static net.minecraft.client.gui.components.Button.CreateNarration spoken(String words) {
+		return name -> Component.translatable("gui.narrate.button", Component.literal(words));
+	}
+
+	/**
+	 * Lays a focusable button over each slot drawn this frame, ingredients first, then the result.
+	 *
+	 * <p>The slots are painted, and their places are only known once the grid is drawn, so the
+	 * buttons follow the drawing rather than lead it. A button with nothing under it is hidden,
+	 * which takes it out of Tab and the arrows as well as out of sight.
+	 */
+	private void syncSlotButtons() {
+		List<SlotInfo> drawn = new ArrayList<>(ingredientSlots);
+		if (resultSlot != null) drawn.add(resultSlot);
+		for (int i = 0; i < slotButtons.size(); i++) {
+			SlotButton button = slotButtons.get(i);
+			SlotInfo info = i < drawn.size() ? drawn.get(i) : null;
+			button.info = info;
+			button.setVisible(info != null);
+			if (info != null) {
+				button.setX(info.x);
+				button.setY(info.y);
+			}
+		}
+	}
+
+	/** Which visible furnace row a focused source sits in, or -1 when the focus is not on one. */
+	private int focusedFurnaceRow() {
+		if (!isFurnaceRecipe || isBrewingRecipe || !(getFocused() instanceof SlotButton focused)) return -1;
+		int index = slotButtons.indexOf(focused);
+		return index >= 0 && index < ingredientSlots.size() ? index / 4 : -1;
+	}
+
+	/**
+	 * A slot, as something the keyboard can land on and the narrator can read. Enter opens the
+	 * recipe that makes it, as a click does; U opens its uses, as a right-click does.
+	 */
+	private final class SlotButton extends net.minecraft.client.gui.components.AbstractButton {
+		SlotInfo info;
+
+		SlotButton() {
+			super(0, 0, SLOT_SIZE, SLOT_SIZE, Component.empty());
+			this.visible = false;
+		}
+
+		@Override
+		public void onPress(net.minecraft.client.input.InputWithModifiers input) {
+			if (info != null && info.recipe != null && minecraft != null) {
+				minecraft.gui.setScreen(new RecipePreviewScreen(RecipePreviewScreen.this, info.recipe, craftingGridSize));
+			}
+		}
+
+		/** Silent on a slot with nowhere to go: a click that sounds like it did something, and did not, is a lie. */
+		@Override
+		public void playDownSound(net.minecraft.client.sounds.SoundManager sounds) {
+			if (info != null && info.recipe != null) super.playDownSound(sounds);
+		}
+
+		/** The slot is drawn by the screen; this only marks keyboard focus, which the screen cannot see. */
+		@Override
+		protected void extractContents(GuiGraphicsExtractor context) {
+			if (!isFocused() || minecraft == null || !minecraft.getLastInputType().isKeyboard()) return;
+			int x = getX() - 1, y = getY() - 1, w = SLOT_SIZE + 2;
+			context.fill(x, y, x + w, y + 1, 0xFFFFFFFF);
+			context.fill(x, y + w - 1, x + w, y + w, 0xFFFFFFFF);
+			context.fill(x, y, x + 1, y + w, 0xFFFFFFFF);
+			context.fill(x + w - 1, y, x + w, y + w, 0xFFFFFFFF);
+		}
+
+		@Override
+		protected void updateWidgetNarration(net.minecraft.client.gui.narration.NarrationElementOutput output) {
+			if (info == null || info.stack.isEmpty()) return;
+			String name = info.stack.getHoverName().getString();
+			output.add(net.minecraft.client.gui.narration.NarratedElementType.TITLE, Component.literal(
+				info == resultSlot ? "Makes " + info.stack.getCount() + " " + name : name));
+			int have = playerInventory.getOrDefault(info.stack.getItem(), 0);
+			String status = have > 0 ? "You have " + have : "Not in inventory";
+			if (have == 0 && info != resultSlot) status += info.recipe != null ? ", but you can make it" : ", and nothing makes it";
+			output.add(net.minecraft.client.gui.narration.NarratedElementType.HINT, Component.literal(status));
+			output.add(net.minecraft.client.gui.narration.NarratedElementType.USAGE, Component.literal(info.recipe != null
+				? "Press Enter for its recipe, or U for its uses" : "Press U for its uses"));
 		}
 	}
 
@@ -1075,14 +1180,6 @@ public class RecipePreviewScreen extends Screen {
 				return true;
 			}
 
-			// Check if clicking on an ingredient with a recipe
-			if (hoveredSlot != null && hoveredSlot.recipe != null) {
-				// Navigate to the recipe for this ingredient
-				SmartRecipeBookMod.LOGGER.debug("Navigating to recipe for: {}",
-					hoveredSlot.stack.getHoverName().getString());
-				minecraft.gui.setScreen(new RecipePreviewScreen(this, hoveredSlot.recipe, craftingGridSize));
-				return true;
-			}
 		}
 
 		if (click.button() == InputConstants.MOUSE_BUTTON_RIGHT && showUses()) {
@@ -1090,6 +1187,30 @@ public class RecipePreviewScreen extends Screen {
 		}
 
 		return false;
+	}
+
+	/**
+	 * The furnace's sources by keyboard. Page Up and Page Down move a row anywhere; an arrow off the
+	 * top or bottom visible row scrolls instead of leaving the grid, so walking down the sources
+	 * walks down the whole list and the focus stays on the slot that now holds the next one.
+	 */
+	private boolean scrollByKey(net.minecraft.client.input.KeyEvent keyInput) {
+		if (!isFurnaceRecipe || totalIngredientRows <= maxVisibleIngredientRows) return false;
+		int maxOffset = totalIngredientRows - maxVisibleIngredientRows;
+		int key = keyInput.key();
+		int by = 0;
+		if (key == InputConstants.KEY_PAGEDOWN) by = 1;
+		else if (key == InputConstants.KEY_PAGEUP) by = -1;
+		else {
+			int row = focusedFurnaceRow();
+			int lastRow = Math.min(maxVisibleIngredientRows, totalIngredientRows) - 1;
+			if (key == InputConstants.KEY_DOWN && row == lastRow) by = 1;
+			else if (key == InputConstants.KEY_UP && row == 0) by = -1;
+		}
+		int next = Math.max(0, Math.min(maxOffset, ingredientScrollOffset + by));
+		if (by == 0 || next == ingredientScrollOffset) return false;
+		ingredientScrollOffset = next;
+		return true;
 	}
 
 	/** Opens the uses of whatever slot is under the pointer; false when there is none. */
@@ -1113,6 +1234,9 @@ public class RecipePreviewScreen extends Screen {
 			return true;
 		}
 		if (UsesKey.matches(keyInput) && showUses()) {
+			return true;
+		}
+		if (scrollByKey(keyInput)) {
 			return true;
 		}
 		return super.keyPressed(keyInput);

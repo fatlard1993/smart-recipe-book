@@ -301,19 +301,19 @@ public class SmartRecipeBookScreen extends Screen {
 		prevPageButton = Button.builder(
 			Component.literal("<"),
 			button -> previousPage()
-		).bounds(pagerX, footerY, CONTROL_H, CONTROL_H).build();
+		).createNarration(name -> Component.translatable("gui.narrate.button", Component.literal("Previous page"))).bounds(pagerX, footerY, CONTROL_H, CONTROL_H).build();
 		this.addRenderableWidget(prevPageButton);
 
 		nextPageButton = Button.builder(
 			Component.literal(">"),
 			button -> nextPage()
-		).bounds(pagerX + pagerW - CONTROL_H, footerY, CONTROL_H, CONTROL_H).build();
+		).createNarration(name -> Component.translatable("gui.narrate.button", Component.literal("Next page"))).bounds(pagerX + pagerW - CONTROL_H, footerY, CONTROL_H, CONTROL_H).build();
 		this.addRenderableWidget(nextPageButton);
 
 		Button closeButton = Button.builder(
 			Component.literal("X"),
 			button -> onClose()
-		).bounds(panelX + panelW - PAD - CONTROL_H, titleY - 5, CONTROL_H, CONTROL_H).build();
+		).createNarration(name -> Component.translatable("gui.narrate.button", Component.translatable("gui.done"))).bounds(panelX + panelW - PAD - CONTROL_H, titleY - 5, CONTROL_H, CONTROL_H).build();
 		this.addRenderableWidget(closeButton);
 
 
@@ -672,7 +672,8 @@ public class SmartRecipeBookScreen extends Screen {
 				cell % RECIPES_PER_ROW + 1, Math.min(RECIPES_PER_ROW, displayedRecipes.size() - currentPage * RECIPES_PER_PAGE),
 				cell / RECIPES_PER_ROW + 1, rowsOnPage()));
 			output.add(NarratedElementType.USAGE, Component.literal(isFocused()
-				? "Press Enter to open the recipe" : "Left-click to open the recipe"));
+				? "Press Enter to open the recipe, or U for what it goes into"
+				: "Left-click to open the recipe, or right-click for what it goes into"));
 		}
 	}
 
@@ -774,7 +775,9 @@ public class SmartRecipeBookScreen extends Screen {
 				borderColor = hovered ? 0xFF7FD98A : 0xFF5CA867;
 			} else {
 				bgColor = hovered ? 0xFF3A3A3A : 0xFF262626;
-				borderColor = 0xFF4A4A4A;
+				// Lit in white, not a shade lighter: under the keyboard the pointer is hidden and this
+				// border is the only thing saying where you are
+				borderColor = hovered ? 0xFFE0E0E0 : 0xFF4A4A4A;
 			}
 
 			context.fill(slotX, slotY, slotX + SLOT_SIZE, slotY + SLOT_SIZE, bgColor);
@@ -826,6 +829,9 @@ public class SmartRecipeBookScreen extends Screen {
 						}
 					}
 				}
+
+				tooltip.add(Component.translatableWithFallback("smart-recipe-book.hint.uses", "[Right-click or U for its uses]")
+					.withStyle(ChatFormatting.AQUA));
 
 				// No cursor to follow under the keyboard: beside the focused tile instead
 				boolean keys = minecraft.getLastInputType().isKeyboard() && hoveredTile != null;

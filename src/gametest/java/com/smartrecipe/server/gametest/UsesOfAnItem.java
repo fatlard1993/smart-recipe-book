@@ -100,9 +100,70 @@ public final class UsesOfAnItem implements FabricClientGameTest {
 				check(!furnace.contains("Craft"), "a furnace, three wide, offers Craft from the two by two grid: " + furnace);
 			});
 
+			// By keyboard alone: the slot reached by focus, with the mouse parked over a different one
+			context.setScreen(() -> inventory);
+			context.waitForScreen(InventoryScreen.class);
+			double[] planks = context.computeOnClient(c -> {
+				SlotWidget cobble = slotHolding(c.gui.screen().children(), Items.COBBLESTONE);
+				SlotWidget other = slotHolding(c.gui.screen().children(), Items.OAK_PLANKS);
+				focus(c.gui.screen(), cobble);
+				double scale = c.getWindow().getGuiScale();
+				return new double[] {(other.getX() + other.getWidth() / 2.0) * scale, (other.getY() + other.getHeight() / 2.0) * scale};
+			});
+			context.getInput().setCursorPos(planks[0], planks[1]);
+			context.waitTick();
+			context.runOnClient(c -> c.setLastInputType(net.minecraft.client.InputType.KEYBOARD_ARROW));
+			context.getInput().pressKey(InputConstants.KEY_U);
+			context.waitForScreen(UsesScreen.class);
+			String title = context.computeOnClient(c -> c.gui.screen().getTitle().getString());
+			check(title.contains("Cobblestone"), "U by keyboard opened the uses of the item under the parked mouse: " + title);
+
+			// The preview's slots are reachable by Tab, say what they are and what you hold, and take U
+			Screen usesScreen = context.computeOnClient(c -> c.gui.screen());
+			context.runOnClient(c -> {
+				RecipePreviewScreen furnace = preview(c, usesScreen, Items.COBBLESTONE, Items.FURNACE, ShapedCraftingRecipeDisplay.class);
+				c.gui.setScreen(furnace);
+			});
+			context.waitTicks(2);
+			String spoken = null;
+			for (int press = 0; press < 12 && spoken == null; press++) {
+				context.getInput().pressKey(InputConstants.KEY_TAB);
+				context.waitTick();
+				spoken = context.computeOnClient(c -> {
+					GuiEventListener f = c.gui.screen().getFocused();
+					if (f == null || !f.getClass().getSimpleName().equals("SlotButton")) return null;
+					List<String> said = new java.util.ArrayList<>();
+					((AbstractWidget) f).updateNarration(KeyboardRecipeGrid.collector(said));
+					return String.join(" | ", said);
+				});
+			}
+			if (spoken == null) throw new AssertionError("Tab never reached an ingredient slot in the preview");
+			check(spoken.contains("Cobblestone") && spoken.contains("You have 16"),
+				"the focused ingredient does not say what it is and how many you hold: " + spoken);
+			check(spoken.contains("U for its uses"), "the focused ingredient does not say U opens its uses: " + spoken);
+			context.getInput().pressKey(InputConstants.KEY_U);
+			context.waitForScreen(UsesScreen.class);
+
 			context.setScreen(() -> null);
 		}
 		context.waitTicks(10);
+	}
+
+	/** Focus a slot the way the arrow keys would: down through its group to the slot itself. */
+	private static void focus(Screen screen, SlotWidget slot) {
+		for (GuiEventListener child : screen.children()) {
+			if (child instanceof ContainerEventHandler group && group.children().contains(slot)) {
+				screen.setFocused(group);
+				group.setFocused(slot);
+				slot.setFocused(true);
+				return;
+			}
+			if (child == slot) {
+				screen.setFocused(slot);
+				return;
+			}
+		}
+		throw new AssertionError("the slot is in no group of the screen");
 	}
 
 	/** Slots sit inside their screen's slot groups, so the search goes down through containers. */
