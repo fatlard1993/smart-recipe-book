@@ -1,5 +1,6 @@
 package com.smartrecipe.screen;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.smartrecipe.crafting.CraftHere;
 import com.smartrecipe.recipe.RecipeCache;
 import java.util.ArrayList;
@@ -224,7 +225,7 @@ public class UsesScreen extends Screen {
 	@Override
 	public boolean mouseClicked(MouseButtonEvent click, boolean consumed) {
 		// Right-click a tile for what its result goes into in turn, the way the preview does
-		if (click.button() == 1) {
+		if (click.button() == InputConstants.MOUSE_BUTTON_RIGHT) {
 			for (UseTile tile : tiles) {
 				if (tile.use() != null && tile.isMouseOver(click.x(), click.y())) {
 					minecraft.gui.setScreen(new UsesScreen(this, tile.use().result(), gridSize));

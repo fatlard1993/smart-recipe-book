@@ -13,7 +13,8 @@
 			"com.smartrecipe.server.gametest.RepeatRecipeKey",
 			"com.smartrecipe.server.gametest.KeyboardRecipeGrid",
 			"com.smartrecipe.server.gametest.StationGridSize",
-			"com.smartrecipe.server.gametest.UsesOfAnItem"
+			"com.smartrecipe.server.gametest.UsesOfAnItem",
+			"com.smartrecipe.server.gametest.MouseRecipeGrid"
 		]
 	},
 	"depends": {

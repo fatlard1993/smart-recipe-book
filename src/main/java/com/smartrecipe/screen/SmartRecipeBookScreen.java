@@ -1,5 +1,6 @@
 package com.smartrecipe.screen;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.smartrecipe.SmartRecipeBookMod;
 import com.smartrecipe.crafting.AutoCraftExecutor;
 import com.smartrecipe.crafting.RepeatRecipe;
@@ -857,7 +858,7 @@ public class SmartRecipeBookScreen extends Screen {
 
 	@Override
 	public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent click, boolean consumed) {
-		if (click.button() == 1 && showUsesOfLitTile()) {
+		if (click.button() == InputConstants.MOUSE_BUTTON_RIGHT && showUsesOfLitTile()) {
 			return true;
 		}
 		// A tile under the pointer is a widget and takes its own click, in super
