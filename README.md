@@ -1,5 +1,7 @@
 # Smart Recipe Book
 
+<a href="https://fatlard1993.github.io/ender-index/mod/github/fatlard1993/smart-recipe-book"><img src="https://fatlard1993.github.io/ender-index/badge.svg" alt="Listed on ender index" height="20"></a>
+
 The recipe book, replaced with one that shows what you can make from what you are carrying, and crafts the intermediate items for you.
 
 ## Opening it
