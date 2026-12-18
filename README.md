@@ -4,6 +4,8 @@
 
 The recipe book, replaced with one that shows what you can make from what you are carrying, and crafts the intermediate items for you.
 
+![The book open at a crafting table, every slot lit green: 45 things that can be made from three iron ingots, four oak logs and two coal, from a barrel and a bucket to iron tools, a lantern, planks and torches](screenshots/book-craftable.jpg)
+
 ## Opening it
 
 Open your inventory, a crafting table or any furnace and click the recipe book button. The vanilla recipe-unlocked toasts no longer appear.
@@ -19,6 +21,8 @@ Open your inventory, a crafting table or any furnace and click the recipe book b
 - **One entry per item**: When more than one recipe makes an item, the preview says so ("TNT (1 of 2)") and the arrows by the title step through them. It opens on one you can make now, and Craft uses the one on show.
 
 ## One-click crafting
+
+![The lantern's preview: eight iron nuggets round a torch, none of them held, their slots shaded amber because each can be crafted on the way, and Quantity 1 of 3 above the Craft button](screenshots/book-lantern.png)
 
 Want a lantern but only have iron ingots, logs and coal? The book works out the chain (ingots to nuggets, logs to planks to sticks, sticks and coal to torches, then the lantern) and crafts each step in order when you click Craft.
 

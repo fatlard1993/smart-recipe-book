@@ -14,7 +14,8 @@
 			"com.smartrecipe.server.gametest.KeyboardRecipeGrid",
 			"com.smartrecipe.server.gametest.StationGridSize",
 			"com.smartrecipe.server.gametest.UsesOfAnItem",
-			"com.smartrecipe.server.gametest.MouseRecipeGrid"
+			"com.smartrecipe.server.gametest.MouseRecipeGrid",
+			"com.smartrecipe.server.gametest.Showcase"
 		]
 	},
 	"depends": {
