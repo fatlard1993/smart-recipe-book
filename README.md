@@ -80,7 +80,7 @@ With the mod on the server, the brewing stand gets a book button listing the bre
 
 ### Installing
 
-The book belongs on both sides: the same jar goes on your client, which draws the book, and on the server, which sends the client the full recipe list and the brewing recipes and teaches a recipe when you click it. Either half runs without the other, with less:
+The book belongs on both sides, beside [Fabric API](https://modrinth.com/mod/fabric-api): the same jar goes on your client, which draws the book, and on the server, which sends the client the full recipe list and the brewing recipes and teaches a recipe when you click it. Either half runs without the other, with less:
 
 | Installed on | You get |
 |---|---|
@@ -88,13 +88,11 @@ The book belongs on both sides: the same jar goes on your client, which draws th
 | Client and server | Every recipe an advancement can teach, unlocked or not, so sub-crafting chains through all of them. Clicking a recipe you have not unlocked teaches it to you. The brewing stand gets a book. |
 | Singleplayer | The same as client and server. |
 
-A player connecting without the mod gets the vanilla book and is sent nothing. Pandorical is optional; with it on the client, modded crafting stations get the book and the book works with gamepad navigation (see Other mods).
-
-EMI and REI replace the recipe book too, so with either installed the two would fight over it; the manifest lists them as conflicts, so the loader says so at startup.
+A player connecting without the mod gets the vanilla book and is sent nothing. [Pandorical](https://github.com/fatlard1993/pandorical) is optional; with it on the client, modded crafting stations get the book and the book works with gamepad navigation (see Other mods).
 
 ### Mods that do the same job
 
-Better Recipe Book changes the same recipe book. Each is listed as a conflict in this mod's manifest, so the loader says so at startup.
+Better Recipe Book changes the same recipe book, and EMI and REI replace it, so with any of them installed the two would fight over it. Each is listed as a conflict in this mod's manifest, so the loader says so at startup.
 
 ### Development
 
