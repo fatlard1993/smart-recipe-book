@@ -4,6 +4,9 @@
   ],
   "group": "Storage and crafting",
   "versions": {
+    "1.2.21": [
+      "The readme shows the mod at work in pictures that each earn their place, cropped to their subject and no heavier than a readme needs."
+    ],
     "1.2.20": [
       "Left-clicking a recipe in the book opens it to craft again, not its uses."
     ],
