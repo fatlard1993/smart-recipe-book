@@ -1,20 +1,26 @@
 package com.smartrecipe.mixin;
 
+import com.smartrecipe.crafting.RepeatRecipe;
 import com.smartrecipe.recipe.RecipeCache;
 import com.smartrecipe.screen.RecipeMode;
 import com.smartrecipe.screen.RecipeBookScreens;
+import com.smartrecipe.station.OpenStation;
+import com.smartrecipe.station.StationPayload;
 import justfatlard.pandorical.client.screen.PandoricalContainerScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.ImageButton;
 import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.resources.Identifier;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
  * Puts the book on somebody else's crafting bench.
@@ -71,5 +77,41 @@ public abstract class PandoricalStationBookMixin extends Screen {
 				},
 				Component.translatable("gui.recipebook.toggleRecipes.craftable")));
 		});
+		smartrecipe$vanillaBook = null;
+		smartrecipe$placeVanillaBook(self);
+	}
+
+	/** The book of a vanilla station another mod drew its own screen for. */
+	@Unique
+	private ImageButton smartrecipe$vanillaBook;
+
+	/** The server says what the screen is a moment after it opens, so the button comes then. */
+	@Inject(method = "containerTick", at = @At("TAIL"), require = 1)
+	private void smartrecipe$stationTold(CallbackInfo ci) {
+		if (smartrecipe$vanillaBook == null) smartrecipe$placeVanillaBook((PandoricalContainerScreen) (Object) this);
+	}
+
+	@Unique
+	private void smartrecipe$placeVanillaBook(PandoricalContainerScreen self) {
+		Minecraft client = Minecraft.getInstance();
+		StationPayload station = OpenStation.now(client);
+		if (station == null || !RecipeCache.hasRecipes()) return;
+		RecipeMode mode = switch (station.kind()) {
+			case CRAFTING -> RecipeMode.CRAFTING;
+			case FURNACE -> RecipeMode.FURNACE;
+			case SMOKER -> RecipeMode.SMOKER;
+		};
+		smartrecipe$vanillaBook = this.addRenderableWidget(new ImageButton(
+			self.getPanelX() + station.x(), self.getPanelY() + station.y(), BOOK_BUTTON_W, BOOK_BUTTON_H, BOOK_BUTTON_SPRITES,
+			button -> client.gui.setScreen(RecipeBookScreens.open(self, mode)),
+			Component.translatable("gui.recipebook.toggleRecipes.craftable")));
+	}
+
+	/** Repeat Recipe (R), as at the crafting table this stands in for. */
+	@Inject(method = "keyPressed", at = @At("HEAD"), cancellable = true, require = 1)
+	private void smartrecipe$repeat(KeyEvent event, CallbackInfoReturnable<Boolean> cir) {
+		Minecraft client = Minecraft.getInstance();
+		if (!OpenStation.crafting(client) || !client.options.keyRepeatRecipeOrTrade.matches(event)) return;
+		if (RepeatRecipe.repeat(client, event.hasShiftDown())) cir.setReturnValue(true);
 	}
 }

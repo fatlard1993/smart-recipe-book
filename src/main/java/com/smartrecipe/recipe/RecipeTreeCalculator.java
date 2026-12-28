@@ -1,6 +1,7 @@
 package com.smartrecipe.recipe;
 
 import com.smartrecipe.SmartRecipeBookMod;
+import com.smartrecipe.station.OpenStation;
 import java.util.*;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -369,8 +370,9 @@ public class RecipeTreeCalculator {
 		return distinct.size();
 	}
 
+	/** What there is to craft or cook with here: what the player carries, and the open station's stock. */
 	public static Map<Item, Integer> getInventoryContents(LocalPlayer player) {
-		Map<Item, Integer> contents = new HashMap<>();
+		Map<Item, Integer> contents = new HashMap<>(OpenStation.stock(Minecraft.getInstance()));
 
 		for (int i = 0; i < INVENTORY_SLOTS; i++) {
 			ItemStack stack = player.getInventory().getItem(i);

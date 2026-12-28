@@ -7,9 +7,11 @@ import com.smartrecipe.crafting.RepeatRecipe;
 import com.smartrecipe.recipe.CraftingPlan;
 import com.smartrecipe.recipe.RecipeCache;
 import com.smartrecipe.recipe.RecipeTreeCalculator;
+import com.smartrecipe.station.OpenStation;
 import com.smartrecipe.recipe.CraftCountTracker;
 import java.util.*;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.Button;
@@ -173,6 +175,7 @@ public class SmartRecipeBookScreen extends Screen {
 		if (parent instanceof CraftingScreen) {
 			return 3; // 3x3 crafting table
 		}
+		if (OpenStation.crafting(Minecraft.getInstance())) return 3;
 
 		// Check by class name for mod compatibility (avoids circular dependencies)
 		String className = parent.getClass().getSimpleName();

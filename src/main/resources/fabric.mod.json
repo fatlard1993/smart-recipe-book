@@ -13,7 +13,7 @@
 	"icon": "assets/smart-recipe-book/icon.png",
 	"environment": "*",
 	"entrypoints": {
-		"main": ["com.smartrecipe.server.BrewingRecipeSender", "com.smartrecipe.server.RecipeCatalogSender"],
+		"main": ["com.smartrecipe.server.BrewingRecipeSender", "com.smartrecipe.server.RecipeCatalogSender", "com.smartrecipe.station.StationSender"],
 		"client": ["com.smartrecipe.SmartRecipeBookMod"]
 	},
 	"mixins": ["smart-recipe-book.mixins.json"],

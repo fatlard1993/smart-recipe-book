@@ -16,6 +16,7 @@ With the mod on the server, the brewing stand gets a book button listing the bre
 
 ## Other mods
 
+- **A station with a pantry**: a mod that opens a vanilla crafting table, furnace or smoker beside its own storage can keep the book on it. The book counts everything in that storage as well as what you carry, and at a crafting table Craft, sub-crafting included, takes from both. [Let's Cook](https://github.com/fatlard1993/lets-cook)'s ice boxes do this.
 - **Pandorical crafting stations**: Any Pandorical station screen that declares a recipe book category (fletch-craft's fletching table, for one) gets the book button, filtered to that category. Craft asks the station to lay the recipe out in its own grid; there is no sub-crafting there.
 - **[couch-controls](https://github.com/fatlard1993/couch-controls)**: With Pandorical installed, a gamepad can move between the recipes on the page as well as the search box, filter and pager.
 - **Backpack Inventory**: The book detects its crafting grid size.

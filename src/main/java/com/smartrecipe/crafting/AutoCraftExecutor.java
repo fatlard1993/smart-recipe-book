@@ -4,6 +4,7 @@ import com.smartrecipe.SmartRecipeBookMod;
 import com.smartrecipe.recipe.CraftCountTracker;
 import com.smartrecipe.recipe.CraftingPlan;
 import com.smartrecipe.recipe.RecipeTreeCalculator;
+import com.smartrecipe.station.OpenStation;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import java.util.ArrayList;
@@ -163,7 +164,7 @@ public class AutoCraftExecutor {
 		if (countInInventory(expectedItem) < countBefore + expectedCount) return false;
 		AbstractContainerMenu handler = client.player.containerMenu;
 		int grid = handler instanceof net.minecraft.world.inventory.AbstractCraftingMenu crafting
-			? crafting.getGridWidth() * crafting.getGridHeight() : 4;
+			? crafting.getGridWidth() * crafting.getGridHeight() : OpenStation.crafting(client) ? 9 : 4;
 		for (int slot = 1; slot <= grid && slot < handler.slots.size(); slot++) {
 			if (!handler.getSlot(slot).getItem().isEmpty()) return false;
 		}

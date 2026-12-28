@@ -1,6 +1,7 @@
 package com.smartrecipe.crafting;
 
 import com.smartrecipe.recipe.RecipeCache;
+import com.smartrecipe.station.OpenStation;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -37,6 +38,7 @@ public final class CraftHere {
 		if (station != null) return station.equals(categoryId(entry));
 
 		if (!RecipeCache.isVanillaStation(entry)) return false;
+		if (OpenStation.crafting(client)) return fits(display, 3, 3);
 		if (!(client.player.containerMenu instanceof AbstractCraftingMenu grid)) return false;
 		return fits(display, grid.getGridWidth(), grid.getGridHeight());
 	}

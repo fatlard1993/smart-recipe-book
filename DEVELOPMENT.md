@@ -6,6 +6,8 @@ For what the mod is and how it plays, see [README.md](README.md).
 
 The mod is not client-only: the same jar belongs in the client's `mods` folder and the server's, alongside its declared dependencies (see `fabric.mod.json`). The client draws the book; the server sends clients the full recipe list and the brewing recipes and teaches a recipe on a click (`RecipeCatalogSender`, `BrewingRecipeSender` and `PlaceUnknownRecipeMixin`, all loaded on either side, which is why the manifest says `"environment": "*"`). Version targets live in `gradle.properties` (Minecraft, loader, Fabric API) and `fabric.mod.json` (Java).
 
+A mod that draws its own Pandorical screen for a crafting table, furnace or smoker declares a `com.smartrecipe.api.BookStation` as its `smart-recipe-book-station` entrypoint. `StationSender` asks it what each player has open a few times a second and tells their client, which places the book button and counts the station's stock (`OpenStation`).
+
 ## Learning a recipe on click
 
 The game lays a recipe out only for a player whose recipe book already contains it, and a recipe

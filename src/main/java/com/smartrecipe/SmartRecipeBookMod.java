@@ -7,6 +7,8 @@ import com.smartrecipe.recipe.CraftCountTracker;
 import com.smartrecipe.recipe.RecipeCache;
 import com.smartrecipe.recipe.RecipeCatalogPayload;
 import com.smartrecipe.screen.UsesKey;
+import com.smartrecipe.station.OpenStation;
+import com.smartrecipe.station.StationPayload;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
@@ -32,11 +34,14 @@ public class SmartRecipeBookMod implements ClientModInitializer {
 			(payload, context) -> RecipeCache.setBrewingRecipes(payload.recipes()));
 		ClientPlayNetworking.registerGlobalReceiver(RecipeCatalogPayload.TYPE,
 			(payload, context) -> RecipeCache.receiveCatalog(payload.first(), payload.last(), payload.recipes()));
+		ClientPlayNetworking.registerGlobalReceiver(StationPayload.TYPE,
+			(payload, context) -> OpenStation.receive(context.client(), payload));
 
 		// Clean up execution state and recipe cache when disconnecting
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
 			AutoCraftExecutor.reset();
 			RepeatRecipe.reset();
+			OpenStation.reset();
 			RecipeCache.clear();
 			CraftCountTracker.clear();
 		});

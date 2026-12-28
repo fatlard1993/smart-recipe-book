@@ -15,7 +15,11 @@
 			"com.smartrecipe.server.gametest.StationGridSize",
 			"com.smartrecipe.server.gametest.UsesOfAnItem",
 			"com.smartrecipe.server.gametest.MouseRecipeGrid",
-			"com.smartrecipe.server.gametest.Showcase"
+			"com.smartrecipe.server.gametest.Showcase",
+			"com.smartrecipe.server.gametest.StationStock"
+		],
+		"smart-recipe-book-station": [
+			"com.smartrecipe.server.gametest.StationStock"
 		]
 	},
 	"depends": {

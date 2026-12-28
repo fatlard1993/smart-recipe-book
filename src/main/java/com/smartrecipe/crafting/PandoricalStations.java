@@ -1,6 +1,7 @@
 package com.smartrecipe.crafting;
 
 import com.smartrecipe.SmartRecipeBookMod;
+import com.smartrecipe.station.OpenStation;
 import justfatlard.pandorical.api.ScreenApi;
 import justfatlard.pandorical.client.screen.ScreenHelper;
 import justfatlard.pandorical.protocol.OpenScreenS2C;
@@ -42,11 +43,11 @@ final class PandoricalStations {
 	 * picked at a fletching table used to show, promise, and do nothing at all.
 	 */
 	static boolean sendPlaceRecipe(Minecraft client, RecipeDisplayId recipeId, boolean craftAll) {
-		OpenScreenS2C def = openStation(client);
-		if (def == null) return false;
+		if (client.player == null || !(client.player.containerMenu instanceof PandoricalMenu menu)) return false;
+		OpenScreenS2C def = menu.getScreenDef();
+		if (def == null || def.recipeStation().isEmpty() && !OpenStation.crafting(client)) return false;
 
-		SmartRecipeBookMod.LOGGER.debug("CraftRequest to station {}: {} (craftAll={})",
-			def.recipeStation().get(), recipeId, craftAll);
+		SmartRecipeBookMod.LOGGER.debug("CraftRequest to {}: {} (craftAll={})", def.screenType(), recipeId, craftAll);
 		ScreenHelper.sendAction(def.screenId(), ScreenApi.PLACE_RECIPE_COMPONENT, Map.of(
 			ScreenApi.PLACE_RECIPE_DATA_RECIPE, String.valueOf(recipeId.index()),
 			ScreenApi.PLACE_RECIPE_DATA_ALL, String.valueOf(craftAll)));
