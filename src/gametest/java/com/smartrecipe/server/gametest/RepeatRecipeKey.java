@@ -9,6 +9,8 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerConnection;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import com.mojang.blaze3d.platform.InputConstants;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
@@ -72,6 +74,27 @@ public final class RepeatRecipeKey implements FabricClientGameTest {
 				if (!laidOut) context.waitTick();
 			}
 			if (!laidOut) throw new AssertionError("Repeat Recipe did not lay oak planks out again in the crafting grid");
+
+			// Shift with it lays out all there is: the three logs left, not one. Sent to the game's own
+			// keyboard handler, since the test framework's keys never say that shift is down.
+			context.runOnClient(c -> {
+				var event = new KeyEvent(InputConstants.KEY_R, 'r', InputConstants.MOD_SHIFT, false);
+				c.keyboardHandler.keyPress(c.getWindow().handle(), InputConstants.PRESS, event);
+				c.keyboardHandler.keyPress(c.getWindow().handle(), InputConstants.RELEASE, event);
+			});
+			int[] logs = {0};
+			for (int tick = 0; tick < 40 && logs[0] != 3; tick++) {
+				context.waitTick();
+				logs[0] = world.getServer().computeOnServer(s -> {
+					int most = 0;
+					for (int slot = 1; slot <= 4; slot++) {
+						ItemStack in = connection.getServerPlayer().inventoryMenu.getSlot(slot).getItem();
+						if (in.is(Items.OAK_LOG)) most = Math.max(most, in.getCount());
+					}
+					return most;
+				});
+			}
+			if (logs[0] != 3) throw new AssertionError("Shift with Repeat Recipe laid out " + logs[0] + " oak logs, not all 3");
 
 			context.setScreen(() -> null);
 		}
