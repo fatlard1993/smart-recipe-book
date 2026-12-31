@@ -4,6 +4,9 @@
   ],
   "group": "Storage and crafting",
   "versions": {
+    "1.2.23": [
+      "The recipe book works at a crafting table, furnace or smoker that opens beside another mod's storage, and counts everything in that storage as yours."
+    ],
     "1.2.20": [
       "Left-clicking a recipe in the book opens it to craft again, not its uses."
     ],
